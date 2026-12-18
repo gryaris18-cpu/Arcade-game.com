@@ -31,7 +31,7 @@
       -webkit-user-select: none;
     }
     a { color: inherit; text-decoration: none; }
-    .container { width: 100%; max-width: 1060px; margin: 0 auto; padding: 0 14px; }
+    .container { width: 100%; max-width: 1220px; margin: 0 auto; padding: 0 14px; }
 
     .site-header {
       position: sticky; top: 0; z-index: 50;
@@ -85,7 +85,65 @@
     }
     .game-tab .icon { font-size: 1.15rem; line-height: 1.1; }
 
-    .play-grid { display: grid; grid-template-columns: 1fr 270px; gap: 16px; align-items: start; margin-top: 14px; }
+    .play-grid { display: grid; grid-template-columns: 1fr 240px; gap: 14px; align-items: start; margin-top: 14px; }
+    .game-card.is-fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      width: 100vw;
+      height: 100dvh;
+      max-width: none;
+      border-radius: 0;
+      border: none;
+      padding: 6px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: radial-gradient(circle at top center, #101a30 0%, #070b14 65%);
+      overflow: hidden;
+    }
+    .game-card.is-fullscreen .game-toolbar,
+    .game-card.is-fullscreen .hud {
+      width: 100%;
+      max-width: 960px;
+      flex-shrink: 0;
+      margin-bottom: 0;
+    }
+    .game-card.is-fullscreen .stat {
+      padding: 4px 6px;
+    }
+    .game-card.is-fullscreen .stat-value {
+      font-size: 0.98rem;
+    }
+    .game-card.is-fullscreen .board-wrap {
+      flex: 1 1 auto;
+      min-height: 0;
+      min-width: 0;
+      aspect-ratio: 6 / 5;
+      width: auto;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      margin: 0 auto;
+      box-shadow: 0 16px 44px rgba(0, 0, 0, 0.65);
+    }
+    .game-card.is-fullscreen .dpad-wrap {
+      margin-top: 0;
+      flex-shrink: 0;
+    }
+    .game-card.is-fullscreen .dpad {
+      grid-template-columns: repeat(3, 66px);
+      grid-template-rows: repeat(2, 46px);
+      gap: 6px;
+    }
+    .game-card.is-fullscreen .action-btn {
+      padding: 10px 18px;
+    }
+    body.fs-lock {
+      overflow: hidden;
+    }
     .game-card, .panel-card {
       background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px;
       padding: 14px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
@@ -192,10 +250,10 @@
     .overlay-title { font-size: 1.6rem; font-weight: 900; letter-spacing: 0.04em; }
     .overlay-sub { font-size: 0.86rem; color: var(--text-muted); max-width: 320px; }
 
-    .dpad-wrap { margin-top: 12px; display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
+    .dpad-wrap { margin-top: 14px; display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; }
     .dpad-wrap.hidden { display: none; }
-    .dpad { display: grid; grid-template-columns: repeat(3, 46px); grid-template-rows: repeat(2, 40px); gap: 6px; }
-    .dpad-btn { background: #1e293b; color: var(--text-main); border: 1px solid #334155; border-radius: 9px; font-size: 1rem; font-weight: 700; cursor: pointer; touch-action: manipulation; }
+    .dpad { display: grid; grid-template-columns: repeat(3, 68px); grid-template-rows: repeat(2, 56px); gap: 10px; }
+    .dpad-btn { background: #1e293b; color: var(--text-main); border: 2px solid #334155; border-radius: 13px; font-size: 1.45rem; font-weight: 800; cursor: pointer; touch-action: manipulation; box-shadow: 0 4px 10px rgba(0,0,0,0.35); }
     .dpad-btn:active { background: var(--accent-strong); border-color: var(--accent); }
     .dpad-up { grid-column: 2; grid-row: 1; }
     .dpad-left { grid-column: 1; grid-row: 2; }
@@ -203,7 +261,7 @@
     .dpad-right { grid-column: 3; grid-row: 2; }
 
     .action-btn {
-      padding: 12px 20px; font-size: 0.9rem; border-radius: 10px; background: var(--accent-strong);
+      padding: 16px 24px; font-size: 1rem; border-radius: 13px; background: var(--accent-strong);
       border: 1px solid var(--accent); color: #fff; font-weight: 800; cursor: pointer; touch-action: manipulation;
     }
     .action-btn.hidden { display: none; }
@@ -266,7 +324,7 @@
       <div id="gameGrid" class="game-grid" role="tablist" aria-label="ゲーム選択"></div>
 
       <div class="play-grid">
-        <div class="game-card">
+        <div class="game-card" id="gameCard">
           <div class="game-toolbar">
             <div class="toolbar-group">
               <select id="difficultySelect" aria-label="難易度">
@@ -279,6 +337,7 @@
             <div class="toolbar-group">
               <button id="restartBtn" class="btn" type="button">Restart</button>
               <button id="muteBtn" class="btn" type="button">Sound: ON</button>
+              <button id="fsBtn" class="btn btn-primary" type="button">⛶ 全画面</button>
             </div>
           </div>
 
@@ -355,7 +414,7 @@
     (() => {
       const GAMES = [
         { id: "snake", icon: "🐍", label: "Snake", title: "NEON SNAKE", type: "canvas", dpad: true, action: null, sub: "赤いオーブで+10点、金色で+30点！", rule: "矢印キー / WASD / 方向ボタンで操作。スペースで一時停止。" },
-        { id: "breakout", icon: "🧱", label: "ブロック崩し", title: "NEON BREAKOUT", type: "canvas", dpad: true, action: null, sub: "パドルを動かしてすべてのブロックを崩そう！", rule: "画面をなぞるか左右キー・◀▶ボタンでパドルを操作。" },
+        { id: "breakout", icon: "🧱", label: "ブロック崩し", title: "NEON BREAKOUT", type: "canvas", dpad: true, action: null, sub: "爆弾・固いブロック・マルチボール・貫通弾などギミック満載！", rule: "画面ドラッグか◀▶で操作。落下アイテム：W(ワイド) / M(マルチボール) / P(貫通) / +(ライフ回復)。爆弾ブロックで周囲をまとめて破壊！" },
         { id: "tetris", icon: "🧩", label: "テトリス", title: "NEON TETRIS", type: "canvas", dpad: true, action: "回転", sub: "ブロックを回転させて横一列を消そう！", rule: "◀▶で移動、▼で落下、▲または回転ボタンで回転。" },
         { id: "g2048", icon: "🔢", label: "2048", title: "NEON 2048", type: "dom", dpad: true, action: null, sub: "同じ数字を合体させて2048を目指そう！", rule: "矢印キー・方向ボタン・スワイプでタイルをスライド。" },
         { id: "flappy", icon: "🚀", label: "フラッピー", title: "FLAPPY NEON", type: "canvas", dpad: false, action: "ジャンプ", sub: "障害物のすき間をくぐり抜けよう！", rule: "画面タップ / スペース / ジャンプボタンで上昇。" },
@@ -519,46 +578,227 @@
 
       // 2. BREAKOUT
       const BK_W = 600, BK_H = 500, BK_COLS = ["#f43f5e", "#fb923c", "#fbbf24", "#34d399", "#38bdf8"];
-      let bkPad = { x: 250, y: 462, w: 94, h: 14 }, bkBall = { x: 300, y: 444, dx: 3, dy: -4, r: 8 }, bkBricks = [], bkLives = 3, bkStage = 1;
-      function bkBuild() { bkBricks = []; const bw = (BK_W - 48 - 7 * 8) / 8; for (let r = 0; r < 5; r++) for (let c = 0; c < 8; c++) bkBricks.push({ x: 24 + c * (bw + 8), y: 44 + r * 30, w: bw, h: 22, alive: true, color: BK_COLS[r], pts: (5 - r) * 10 }); }
+      const BK_POWER_CFG = {
+        W: { color: "#38bdf8", label: "W" }, // Wide paddle
+        M: { color: "#c084fc", label: "M" }, // Multi-ball
+        P: { color: "#fbbf24", label: "P" }, // Pierce ball
+        L: { color: "#34d399", label: "+" }, // Extra life
+      };
+      let bkPad = { x: 250, y: 462, w: 94, h: 14 }, bkBalls = [], bkBricks = [], bkDrops = [], bkParticles = [];
+      let bkLives = 3, bkStage = 1, bkWideTimer = 0, bkPierceTimer = 0, bkBasePadW = 94, bkBaseSpd = 5.1;
+
+      function bkSpawnParticles(x, y, color, count = 8) {
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const sp = 1.5 + Math.random() * 3.5;
+          bkParticles.push({ x, y, dx: Math.cos(a) * sp, dy: Math.sin(a) * sp, life: 18 + Math.random() * 14, color });
+        }
+      }
+      function bkBuild() {
+        bkBricks = []; bkDrops = []; bkParticles = [];
+        const bw = (BK_W - 48 - 7 * 8) / 8;
+        const rows = 5, cols = 8;
+        const bombSet = new Set([9, 14, 27 + (bkStage % 3)]);
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const idx = r * cols + c;
+            const isBomb = bombSet.has(idx);
+            const hp = isBomb ? 1 : (r < (bkStage >= 2 ? 2 : 1) ? 2 : 1);
+            bkBricks.push({
+              x: 24 + c * (bw + 8), y: 44 + r * 30, w: bw, h: 22,
+              alive: true, hp, maxHp: hp, bomb: isBomb,
+              color: isBomb ? "#ef4444" : BK_COLS[r],
+              pts: isBomb ? 40 : (5 - r) * 10 + (hp > 1 ? 15 : 0),
+            });
+          }
+        }
+      }
+      function bkSpawnBall(x, y, spd) {
+        const a = (Math.random() * 0.65 + 0.18) * (Math.random() < 0.5 ? 1 : -1);
+        bkBalls.push({ x, y, dx: Math.sin(a) * spd, dy: -Math.cos(a) * spd, r: 8 });
+      }
       function bkResetBall() {
         const [sp, pw] = ({ easy: [4.2, 112], normal: [5.1, 94], hard: [6.2, 78] })[difficultySelect.value] || [5.1, 94];
-        const spd = sp + (bkStage - 1) * 0.4; bkPad.w = pw; bkPad.x = (BK_W - pw) / 2; bkBall.x = BK_W / 2; bkBall.y = bkPad.y - 14;
-        const a = (Math.random() * 0.4 + 0.2) * (Math.random() < 0.5 ? 1 : -1); bkBall.dx = Math.sin(a) * spd; bkBall.dy = -Math.cos(a) * spd;
+        bkBaseSpd = sp + (bkStage - 1) * 0.35;
+        bkBasePadW = pw;
+        bkWideTimer = 0; bkPierceTimer = 0;
+        bkPad.w = bkBasePadW; bkPad.x = (BK_W - bkPad.w) / 2;
+        bkBalls = [];
+        bkSpawnBall(BK_W / 2, bkPad.y - 14, bkBaseSpd);
+      }
+      function bkMaybeDrop(b) {
+        if (Math.random() > 0.24) return;
+        const r = Math.random();
+        const type = r < 0.34 ? "W" : r < 0.64 ? "M" : r < 0.86 ? "P" : "L";
+        bkDrops.push({ x: b.x + b.w / 2, y: b.y + b.h / 2, dy: 2.6, type });
+      }
+      function bkDestroyBrick(b, fromBomb = false) {
+        if (!b.alive) return;
+        b.alive = false;
+        score += b.pts; saveBest("breakout", score);
+        bkSpawnParticles(b.x + b.w / 2, b.y + b.h / 2, b.bomb ? "#fb923c" : b.color, b.bomb ? 16 : 8);
+        if (!fromBomb) bkMaybeDrop(b);
+        if (b.bomb) {
+          playTone(220, 0.2, "sawtooth", 0.08);
+          const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+          bkBricks.forEach((o) => {
+            if (!o.alive) return;
+            const ox = o.x + o.w / 2, oy = o.y + o.h / 2;
+            if (Math.abs(ox - cx) < 92 && Math.abs(oy - cy) < 52) bkDestroyBrick(o, true);
+          });
+        }
+      }
+      function bkApplyPower(type) {
+        playTone(760, 0.14, "sine", 0.08);
+        if (type === "W") {
+          bkWideTimer = 600;
+          bkPad.w = Math.min(168, Math.round(bkBasePadW * 1.55));
+          bkPad.x = Math.max(0, Math.min(BK_W - bkPad.w, bkPad.x));
+        } else if (type === "M") {
+          const ref = bkBalls[0] || { x: bkPad.x + bkPad.w / 2, y: bkPad.y - 14 };
+          if (bkBalls.length < 7) {
+            bkSpawnBall(ref.x, ref.y, bkBaseSpd);
+            bkSpawnBall(ref.x, ref.y, bkBaseSpd);
+          }
+        } else if (type === "P") {
+          bkPierceTimer = 360;
+        } else if (type === "L") {
+          bkLives = Math.min(5, bkLives + 1);
+        }
       }
       function bkReset() { bkLives = 3; bkStage = 1; bkBuild(); bkResetBall(); setHud(0, "Stage", "ST 1 · ♥3"); }
       function bkLoop() {
         if (state !== "PLAYING" || activeId !== "breakout") return;
-        if (holdKeys.left) bkPad.x -= 8; if (holdKeys.right) bkPad.x += 8;
+        if (holdKeys.left) bkPad.x -= 8.5;
+        if (holdKeys.right) bkPad.x += 8.5;
         bkPad.x = Math.max(0, Math.min(BK_W - bkPad.w, bkPad.x));
-        bkBall.x += bkBall.dx; bkBall.y += bkBall.dy;
-        if (bkBall.x - bkBall.r <= 0) { bkBall.x = bkBall.r; bkBall.dx = Math.abs(bkBall.dx); }
-        if (bkBall.x + bkBall.r >= BK_W) { bkBall.x = BK_W - bkBall.r; bkBall.dx = -Math.abs(bkBall.dx); }
-        if (bkBall.y - bkBall.r <= 0) { bkBall.y = bkBall.r; bkBall.dy = Math.abs(bkBall.dy); }
-        if (bkBall.dy > 0 && bkBall.y + bkBall.r >= bkPad.y && bkBall.y - bkBall.r <= bkPad.y + bkPad.h && bkBall.x + bkBall.r >= bkPad.x && bkBall.x - bkBall.r <= bkPad.x + bkPad.w) {
-          const hit = Math.max(-0.9, Math.min(0.9, (bkBall.x - (bkPad.x + bkPad.w / 2)) / (bkPad.w / 2)));
-          const spd = Math.hypot(bkBall.dx, bkBall.dy), a = hit * (Math.PI / 3);
-          bkBall.dx = spd * Math.sin(a); bkBall.dy = -spd * Math.cos(a); bkBall.y = bkPad.y - bkBall.r; playTone(460, 0.06, "triangle");
+
+        if (bkWideTimer > 0) {
+          bkWideTimer--;
+          if (bkWideTimer === 0) bkPad.w = bkBasePadW;
         }
-        for (const b of bkBricks) {
-          if (!b.alive) continue;
-          const cx = Math.max(b.x, Math.min(bkBall.x, b.x + b.w)), cy = Math.max(b.y, Math.min(bkBall.y, b.y + b.h));
-          const dx = bkBall.x - cx, dy = bkBall.y - cy;
-          if (dx * dx + dy * dy <= bkBall.r * bkBall.r) {
-            b.alive = false; score += b.pts; saveBest("breakout", score); playTone(640, 0.06, "square", 0.04);
-            if (Math.abs(dx) > Math.abs(dy)) bkBall.dx *= -1; else bkBall.dy *= -1; break;
+        if (bkPierceTimer > 0) bkPierceTimer--;
+
+        // Update balls
+        const aliveBalls = [];
+        for (const ball of bkBalls) {
+          ball.x += ball.dx; ball.y += ball.dy;
+          if (ball.x - ball.r <= 0) { ball.x = ball.r; ball.dx = Math.abs(ball.dx); }
+          if (ball.x + ball.r >= BK_W) { ball.x = BK_W - ball.r; ball.dx = -Math.abs(ball.dx); }
+          if (ball.y - ball.r <= 0) { ball.y = ball.r; ball.dy = Math.abs(ball.dy); }
+          if (ball.dy > 0 && ball.y + ball.r >= bkPad.y && ball.y - ball.r <= bkPad.y + bkPad.h && ball.x + ball.r >= bkPad.x && ball.x - ball.r <= bkPad.x + bkPad.w) {
+            const hit = Math.max(-0.9, Math.min(0.9, (ball.x - (bkPad.x + bkPad.w / 2)) / (bkPad.w / 2)));
+            const spd = Math.hypot(ball.dx, ball.dy), a = hit * (Math.PI / 3);
+            ball.dx = spd * Math.sin(a); ball.dy = -spd * Math.cos(a); ball.y = bkPad.y - ball.r;
+            playTone(460, 0.06, "triangle");
           }
+          for (const b of bkBricks) {
+            if (!b.alive) continue;
+            const cx = Math.max(b.x, Math.min(ball.x, b.x + b.w)), cy = Math.max(b.y, Math.min(ball.y, b.y + b.h));
+            const dx = ball.x - cx, dy = ball.y - cy;
+            if (dx * dx + dy * dy <= ball.r * ball.r) {
+              if (bkPierceTimer > 0) {
+                bkDestroyBrick(b);
+                playTone(700, 0.05, "triangle", 0.04);
+              } else {
+                b.hp--;
+                if (b.hp <= 0) bkDestroyBrick(b);
+                else {
+                  score += 10; saveBest("breakout", score);
+                  bkSpawnParticles(cx, cy, "#e2e8f0", 4);
+                  playTone(380, 0.05, "square", 0.04);
+                }
+                if (Math.abs(dx) > Math.abs(dy)) ball.dx *= -1; else ball.dy *= -1;
+                break;
+              }
+            }
+          }
+          if (ball.y - ball.r <= BK_H) aliveBalls.push(ball);
         }
-        if (bkBricks.every((b) => !b.alive)) { bkStage++; score += 100; saveBest("breakout", score); playTone(880, 0.16); bkBuild(); bkResetBall(); }
-        if (bkBall.y - bkBall.r > BK_H) { bkLives--; playTone(200, 0.2, "sawtooth"); if (bkLives <= 0) { setHud(score, "Stage", `ST ${bkStage} · ♥0`); return endGame("GAME OVER", `スコア: <strong>${score}</strong>`); } bkResetBall(); }
-        setHud(score, "Stage", `ST ${bkStage} · ♥${bkLives}`); bkDraw(); rafId = requestAnimationFrame(bkLoop);
+        bkBalls = aliveBalls;
+
+        // Update power-up drops
+        bkDrops = bkDrops.filter((d) => {
+          d.y += d.dy;
+          if (d.y + 11 >= bkPad.y && d.y - 11 <= bkPad.y + bkPad.h && d.x >= bkPad.x - 10 && d.x <= bkPad.x + bkPad.w + 10) {
+            bkApplyPower(d.type);
+            return false;
+          }
+          return d.y < BK_H + 18;
+        });
+
+        // Update particles
+        bkParticles = bkParticles.filter((pt) => { pt.x += pt.dx; pt.y += pt.dy; pt.life--; return pt.life > 0; });
+
+        if (bkBricks.every((b) => !b.alive)) {
+          bkStage++; score += 120; saveBest("breakout", score);
+          playTone(880, 0.18); bkBuild(); bkResetBall();
+        }
+        if (bkBalls.length === 0) {
+          bkLives--; playTone(200, 0.2, "sawtooth");
+          if (bkLives <= 0) {
+            setHud(score, "Stage", `ST ${bkStage} · ♥0`);
+            bkDraw();
+            return endGame("GAME OVER", `スコア: <strong>${score}</strong>`);
+          }
+          bkResetBall();
+        }
+        setHud(score, "Stage", `ST ${bkStage} · ♥${bkLives}`);
+        bkDraw();
+        rafId = requestAnimationFrame(bkLoop);
       }
       function bkDraw() {
         ctx.fillStyle = "#0f172a"; ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.save(); ctx.scale(canvas.width / BK_W, canvas.height / BK_H);
-        bkBricks.forEach((b) => { if (!b.alive) return; ctx.fillStyle = b.color; roundRect(ctx, b.x, b.y, b.w, b.h, 5); ctx.fill(); });
-        ctx.fillStyle = "#38bdf8"; roundRect(ctx, bkPad.x, bkPad.y, bkPad.w, bkPad.h, 7); ctx.fill();
-        ctx.fillStyle = "#f8fafc"; ctx.beginPath(); ctx.arc(bkBall.x, bkBall.y, bkBall.r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 160);
+        bkBricks.forEach((b) => {
+          if (!b.alive) return;
+          ctx.fillStyle = b.color;
+          roundRect(ctx, b.x, b.y, b.w, b.h, 5); ctx.fill();
+          if (b.bomb) {
+            ctx.strokeStyle = `rgba(254, 240, 138, ${0.4 + pulse * 0.6})`;
+            ctx.lineWidth = 2;
+            roundRect(ctx, b.x + 1, b.y + 1, b.w - 2, b.h - 2, 5); ctx.stroke();
+            ctx.fillStyle = "#fff"; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText("B", b.x + b.w / 2, b.y + b.h / 2 + 1);
+          } else if (b.hp > 1) {
+            ctx.strokeStyle = "rgba(255,255,255,0.65)"; ctx.lineWidth = 2;
+            roundRect(ctx, b.x + 2, b.y + 2, b.w - 4, b.h - 4, 4); ctx.stroke();
+          }
+        });
+        // Drops
+        bkDrops.forEach((d) => {
+          const cfg = BK_POWER_CFG[d.type];
+          ctx.fillStyle = cfg.color;
+          ctx.beginPath(); ctx.arc(d.x, d.y, 11, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#070b14"; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(cfg.label, d.x, d.y + 1);
+        });
+        // Particles
+        bkParticles.forEach((pt) => {
+          ctx.globalAlpha = Math.max(0, pt.life / 28);
+          ctx.fillStyle = pt.color;
+          ctx.fillRect(pt.x - 2.5, pt.y - 2.5, 5, 5);
+        });
+        ctx.globalAlpha = 1;
+        // Paddle
+        ctx.fillStyle = bkWideTimer > 0 ? "#22d3ee" : "#38bdf8";
+        roundRect(ctx, bkPad.x, bkPad.y, bkPad.w, bkPad.h, 7); ctx.fill();
+        // Balls
+        bkBalls.forEach((ball) => {
+          if (bkPierceTimer > 0) {
+            ctx.fillStyle = "rgba(251, 191, 36, 0.35)";
+            ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r * 1.55, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#fbbf24";
+          } else ctx.fillStyle = "#f8fafc";
+          ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2); ctx.fill();
+        });
+        // Active buff labels
+        ctx.font = "bold 12px sans-serif"; ctx.textAlign = "left";
+        let bx = 14;
+        if (bkWideTimer > 0) { ctx.fillStyle = "#22d3ee"; ctx.fillText(`WIDE ${Math.ceil(bkWideTimer / 60)}s`, bx, 24); bx += 78; }
+        if (bkPierceTimer > 0) { ctx.fillStyle = "#fbbf24"; ctx.fillText(`PIERCE ${Math.ceil(bkPierceTimer / 60)}s`, bx, 24); }
+        ctx.restore();
       }
 
       // 3. TETRIS
@@ -1134,6 +1374,34 @@
         else fallbackCopy(url);
       });
       function fallbackCopy(text) { const ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); showToast("URLをコピーしました"); } catch { showToast("コピー失敗"); } document.body.removeChild(ta); }
+
+      const gameCard = $("gameCard"), fsBtn = $("fsBtn");
+      let isFullscreen = false;
+      function applyFullscreenUI(on) {
+        isFullscreen = on;
+        gameCard.classList.toggle("is-fullscreen", on);
+        document.body.classList.toggle("fs-lock", on);
+        fsBtn.textContent = on ? "✕ 閉じる" : "⛶ 全画面";
+        setTimeout(resizeCanvas, 40);
+      }
+      function toggleFullscreen() {
+        const next = !isFullscreen;
+        applyFullscreenUI(next);
+        try {
+          if (next && !document.fullscreenElement && document.documentElement.requestFullscreen) {
+            document.documentElement.requestFullscreen().catch(() => {});
+          } else if (!next && document.fullscreenElement && document.exitFullscreen) {
+            document.exitFullscreen().catch(() => {});
+          }
+        } catch {}
+      }
+      fsBtn.addEventListener("click", toggleFullscreen);
+      document.addEventListener("fullscreenchange", () => {
+        if (!document.fullscreenElement && isFullscreen) applyFullscreenUI(false);
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && isFullscreen) toggleFullscreen();
+      });
 
       window.addEventListener("resize", resizeCanvas);
       window.onload = () => switchGame("snake");
