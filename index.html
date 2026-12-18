@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PIXEL ARCADE — Neon Snake プレイサイト</title>
+  <title>PIXEL ARCADE — Neon Snake &amp; Breakout</title>
   <style>
     :root {
       --bg-page: #070b14;
@@ -49,7 +49,6 @@
       padding: 0 16px;
     }
 
-    /* Header */
     .site-header {
       position: sticky;
       top: 0;
@@ -122,9 +121,8 @@
       background: #0369a1;
     }
 
-    /* Hero + Game */
     .hero {
-      padding: 28px 0 20px;
+      padding: 24px 0 20px;
       text-align: center;
     }
 
@@ -154,12 +152,40 @@
       margin: 8px auto 0;
     }
 
+    .game-tabs {
+      display: inline-flex;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+      margin-top: 16px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: var(--text-muted);
+      border: none;
+      border-radius: 9px;
+      padding: 8px 16px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .tab-btn.active {
+      background: var(--accent-strong);
+      color: var(--text-main);
+      box-shadow: 0 2px 10px var(--accent-glow);
+    }
+
     .play-grid {
       display: grid;
       grid-template-columns: 1fr 290px;
       gap: 20px;
       align-items: start;
-      margin-top: 20px;
+      margin-top: 18px;
     }
 
     .game-card, .panel-card {
@@ -234,6 +260,7 @@
       border: 2px solid var(--border);
       border-radius: 12px;
       overflow: hidden;
+      touch-action: none;
     }
 
     canvas {
@@ -271,7 +298,7 @@
     .overlay-sub {
       font-size: 0.88rem;
       color: var(--text-muted);
-      max-width: 300px;
+      max-width: 310px;
     }
 
     .dpad-wrap {
@@ -308,7 +335,6 @@
     .dpad-down { grid-column: 2; grid-row: 2; }
     .dpad-right { grid-column: 3; grid-row: 2; }
 
-    /* Side Panel: Leaderboard */
     .panel-title {
       font-size: 1rem;
       font-weight: 800;
@@ -381,7 +407,6 @@
       border: 1px dashed var(--border);
     }
 
-    /* Info Sections */
     .section {
       padding: 36px 0 12px;
     }
@@ -480,9 +505,14 @@
 
   <main class="container">
     <section id="play" class="hero">
-      <span class="hero-badge">BROWSER GAME</span>
-      <h1>NEON SNAKE</h1>
-      <p>インストール不要でブラウザからすぐ遊べるアーケードゲーム。友だちとスコアを競ってみましょう。</p>
+      <span class="hero-badge">BROWSER ARCADE</span>
+      <h1 id="heroTitle">NEON SNAKE</h1>
+      <p id="heroSub">インストール不要でブラウザからすぐ遊べるアーケードゲーム。友だちとスコアを競ってみましょう。</p>
+
+      <div class="game-tabs" role="tablist" aria-label="ゲーム選択">
+        <button id="tabSnake" class="tab-btn active" type="button" role="tab" aria-selected="true">Neon Snake</button>
+        <button id="tabBreakout" class="tab-btn" type="button" role="tab" aria-selected="false">ブロック崩し</button>
+      </div>
 
       <div class="play-grid">
         <div class="game-card">
@@ -507,7 +537,7 @@
               <div id="scoreVal" class="stat-value">0</div>
             </div>
             <div class="stat">
-              <div class="stat-label">Speed</div>
+              <div id="midLabel" class="stat-label">Speed</div>
               <div id="levelVal" class="stat-value">LV 1</div>
             </div>
             <div class="stat stat-best">
@@ -539,7 +569,7 @@
 
         <aside class="panel-card" aria-label="スコアランキング">
           <div class="panel-title">
-            <span>ローカルランキング</span>
+            <span id="rankTitle">ランキング (Snake)</span>
             <button id="clearRankBtn" class="btn" type="button">リセット</button>
           </div>
           <div class="player-row">
@@ -554,16 +584,16 @@
       <h2>遊び方とルール</h2>
       <div class="info-grid">
         <div class="info-card">
-          <h3>基本操作</h3>
-          <p>PCでは矢印キーまたはWASD、スマホ・タブレットでは画面下の方向ボタンで操作します。スペースキーで開始・一時停止、Rキーで即リスタートできます。</p>
+          <h3 id="ruleTitle1">基本操作</h3>
+          <p id="ruleDesc1">PCでは矢印キーまたはWASD、スマホ・タブレットでは画面下の方向ボタンで操作します。スペースキーで開始・一時停止、Rキーで即リスタートできます。</p>
         </div>
         <div class="info-card">
-          <h3>スコアとアイテム</h3>
-          <p>赤いオーブを取ると +10点。ときどき出現する金色のボーナスオーブを時間内に取ると +30点獲得できます。</p>
+          <h3 id="ruleTitle2">スコアとアイテム</h3>
+          <p id="ruleDesc2">赤いオーブを取ると +10点。ときどき出現する金色のボーナスオーブを時間内に取ると +30点獲得できます。</p>
         </div>
         <div class="info-card">
-          <h3>レベルアップ</h3>
-          <p>スコアが伸びるほどスネークの移動スピードが上がります。壁や自分の体にぶつからないよう慎重に操作しましょう。</p>
+          <h3 id="ruleTitle3">レベルアップ</h3>
+          <p id="ruleDesc3">スコアが伸びるほどスネークの移動スピードが上がります。壁や自分の体にぶつからないよう慎重に操作しましょう。</p>
         </div>
       </div>
     </section>
@@ -586,22 +616,37 @@
 
   <script>
     (() => {
-      const GRID_W = 24;
-      const GRID_H = 20;
-      const BEST_KEY = "pixel_arcade_snake_best_v1";
-      const RANK_KEY = "pixel_arcade_snake_ranks_v1";
+      const BEST_KEY_PREFIX = "pixel_arcade_best_v2_";
+      const RANK_KEY_PREFIX = "pixel_arcade_ranks_v2_";
 
-      const DIFFICULTIES = {
+      const SNAKE_GRID_W = 24;
+      const SNAKE_GRID_H = 20;
+      const SNAKE_DIFF = {
         easy: { baseMs: 155, minMs: 80, stepMs: 2 },
         normal: { baseMs: 125, minMs: 60, stepMs: 3 },
         hard: { baseMs: 95, minMs: 45, stepMs: 4 },
       };
 
+      const BRK_W = 600;
+      const BRK_H = 500;
+      const BRK_DIFF = {
+        easy: { speed: 4.1, paddleW: 112 },
+        normal: { speed: 5.0, paddleW: 94 },
+        hard: { speed: 6.1, paddleW: 78 },
+      };
+      const BRICK_COLORS = ["#f43f5e", "#fb923c", "#fbbf24", "#34d399", "#38bdf8"];
+
       const canvas = document.getElementById("gameCanvas");
       const ctx = canvas.getContext("2d");
       const boardWrap = document.getElementById("boardWrap");
 
+      const heroTitle = document.getElementById("heroTitle");
+      const heroSub = document.getElementById("heroSub");
+      const tabSnake = document.getElementById("tabSnake");
+      const tabBreakout = document.getElementById("tabBreakout");
+
       const scoreVal = document.getElementById("scoreVal");
+      const midLabel = document.getElementById("midLabel");
       const levelVal = document.getElementById("levelVal");
       const bestVal = document.getElementById("bestVal");
       const overlay = document.getElementById("overlay");
@@ -613,26 +658,44 @@
       const muteBtn = document.getElementById("muteBtn");
       const difficultySelect = document.getElementById("difficultySelect");
       const playerNameInput = document.getElementById("playerNameInput");
+      const rankTitle = document.getElementById("rankTitle");
       const rankList = document.getElementById("rankList");
       const clearRankBtn = document.getElementById("clearRankBtn");
       const shareBtn = document.getElementById("shareBtn");
       const toast = document.getElementById("toast");
 
-      let state = "READY";
+      const ruleTitle1 = document.getElementById("ruleTitle1");
+      const ruleDesc1 = document.getElementById("ruleDesc1");
+      const ruleTitle2 = document.getElementById("ruleTitle2");
+      const ruleDesc2 = document.getElementById("ruleDesc2");
+      const ruleTitle3 = document.getElementById("ruleTitle3");
+      const ruleDesc3 = document.getElementById("ruleDesc3");
+
+      let activeGame = "snake"; // "snake" | "breakout"
+      let state = "READY"; // READY | PLAYING | PAUSED | GAMEOVER
+      let score = 0;
+      let muted = false;
+      let audioCtx = null;
+      let toastTimer = null;
+      let tickTimer = null;
+      let rafId = null;
+
+      // Snake state
       let snake = [];
       let direction = { x: 1, y: 0 };
       let nextDirection = { x: 1, y: 0 };
       let food = { x: 0, y: 0 };
       let bonus = null;
       let bonusTimer = 0;
-      let score = 0;
-      let bestScore = loadBest();
-      let ranks = loadRanks();
-      let speedLevel = 1;
-      let tickTimer = null;
-      let muted = false;
-      let audioCtx = null;
-      let toastTimer = null;
+      let snakeSpeedLv = 1;
+
+      // Breakout state
+      let brkPaddle = { x: 250, w: 94, h: 14, y: 462 };
+      let brkBall = { x: 300, y: 444, dx: 3.4, dy: -3.6, r: 8 };
+      let brkBricks = [];
+      let brkLives = 3;
+      let brkStage = 1;
+      let brkKeys = { left: false, right: false };
 
       function showToast(msg) {
         toast.textContent = msg;
@@ -641,59 +704,61 @@
         toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
       }
 
-      function loadBest() {
+      function loadBest(game) {
         try {
-          return parseInt(localStorage.getItem(BEST_KEY) || "0", 10) || 0;
+          return parseInt(localStorage.getItem(BEST_KEY_PREFIX + game) || "0", 10) || 0;
         } catch {
           return 0;
         }
       }
 
-      function saveBest(val) {
+      function saveBest(game, val) {
         try {
-          localStorage.setItem(BEST_KEY, String(val));
+          localStorage.setItem(BEST_KEY_PREFIX + game, String(val));
         } catch {
           // ignore
         }
       }
 
-      function loadRanks() {
+      function loadRanks(game) {
         try {
-          const raw = JSON.parse(localStorage.getItem(RANK_KEY) || "[]");
+          const raw = JSON.parse(localStorage.getItem(RANK_KEY_PREFIX + game) || "[]");
           return Array.isArray(raw) ? raw : [];
         } catch {
           return [];
         }
       }
 
-      function saveRanks() {
+      function saveRanks(game, list) {
         try {
-          localStorage.setItem(RANK_KEY, JSON.stringify(ranks));
+          localStorage.setItem(RANK_KEY_PREFIX + game, JSON.stringify(list));
         } catch {
           // ignore
         }
       }
 
-      function addRankEntry(finalScore) {
+      function addRankEntry(game, finalScore) {
         if (finalScore <= 0) return;
         const name = (playerNameInput.value || "").trim() || "Player";
-        ranks.push({ name, score: finalScore, diff: difficultySelect.value });
-        ranks.sort((a, b) => b.score - a.score);
-        ranks = ranks.slice(0, 7);
-        saveRanks();
+        const list = loadRanks(game);
+        list.push({ name, score: finalScore, diff: difficultySelect.value });
+        list.sort((a, b) => b.score - a.score);
+        saveRanks(game, list.slice(0, 7));
         renderRanks();
       }
 
       function renderRanks() {
+        const list = loadRanks(activeGame);
+        rankTitle.textContent = activeGame === "snake" ? "ランキング (Snake)" : "ランキング (ブロック崩し)";
         rankList.innerHTML = "";
-        if (ranks.length === 0) {
+        if (list.length === 0) {
           const empty = document.createElement("li");
           empty.className = "empty-rank";
           empty.textContent = "まだ記録がありません。プレイしてスコアを残しましょう！";
           rankList.appendChild(empty);
           return;
         }
-        ranks.forEach((item, idx) => {
+        list.forEach((item, idx) => {
           const li = document.createElement("li");
           li.className = "rank-item";
 
@@ -747,6 +812,17 @@
         osc.stop(ac.currentTime + duration);
       }
 
+      function stopLoops() {
+        if (tickTimer !== null) {
+          clearTimeout(tickTimer);
+          tickTimer = null;
+        }
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      }
+
       function resizeCanvas() {
         const rect = boardWrap.getBoundingClientRect();
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -755,46 +831,17 @@
         draw();
       }
 
-      function spawnCell() {
-        const occupied = new Set(snake.map((s) => `${s.x},${s.y}`));
-        if (bonus) occupied.add(`${bonus.x},${bonus.y}`);
-        const free = [];
-        for (let x = 0; x < GRID_W; x++) {
-          for (let y = 0; y < GRID_H; y++) {
-            if (!occupied.has(`${x},${y}`)) free.push({ x, y });
-          }
-        }
-        return free.length ? free[Math.floor(Math.random() * free.length)] : { x: 0, y: 0 };
-      }
-
-      function resetBoard() {
-        const cx = Math.floor(GRID_W / 2);
-        const cy = Math.floor(GRID_H / 2);
-        snake = [
-          { x: cx, y: cy },
-          { x: cx - 1, y: cy },
-          { x: cx - 2, y: cy },
-        ];
-        direction = { x: 1, y: 0 };
-        nextDirection = { x: 1, y: 0 };
-        score = 0;
-        speedLevel = 1;
-        bonus = null;
-        bonusTimer = 0;
-        food = spawnCell();
-        updateHud();
-      }
-
-      function currentDelay() {
-        const cfg = DIFFICULTIES[difficultySelect.value] || DIFFICULTIES.normal;
-        const eaten = Math.floor(score / 10);
-        return Math.max(cfg.minMs, cfg.baseMs - eaten * cfg.stepMs);
-      }
-
       function updateHud() {
+        const best = loadBest(activeGame);
         scoreVal.textContent = String(score);
-        levelVal.textContent = `LV ${speedLevel}`;
-        bestVal.textContent = String(bestScore);
+        bestVal.textContent = String(best);
+        if (activeGame === "snake") {
+          midLabel.textContent = "Speed";
+          levelVal.textContent = `LV ${snakeSpeedLv}`;
+        } else {
+          midLabel.textContent = "Stage / Lives";
+          levelVal.textContent = `ST ${brkStage} · ♥${brkLives}`;
+        }
         pauseBtn.textContent = state === "PAUSED" ? "Resume" : "Pause";
       }
 
@@ -810,78 +857,57 @@
         overlay.classList.add("hidden");
       }
 
-      function clearLoop() {
-        if (tickTimer !== null) {
-          clearTimeout(tickTimer);
-          tickTimer = null;
+      // --- SNAKE ---
+      function spawnSnakeCell() {
+        const occupied = new Set(snake.map((s) => `${s.x},${s.y}`));
+        if (bonus) occupied.add(`${bonus.x},${bonus.y}`);
+        const free = [];
+        for (let x = 0; x < SNAKE_GRID_W; x++) {
+          for (let y = 0; y < SNAKE_GRID_H; y++) {
+            if (!occupied.has(`${x},${y}`)) free.push({ x, y });
+          }
         }
+        return free.length ? free[Math.floor(Math.random() * free.length)] : { x: 0, y: 0 };
       }
 
-      function scheduleTick() {
-        clearLoop();
-        tickTimer = setTimeout(tick, currentDelay());
-      }
-
-      function startGame() {
-        ensureAudio();
-        if (state === "GAMEOVER" || state === "READY") {
-          resetBoard();
-        }
-        state = "PLAYING";
-        difficultySelect.disabled = true;
-        hideOverlay();
+      function resetSnake() {
+        const cx = Math.floor(SNAKE_GRID_W / 2);
+        const cy = Math.floor(SNAKE_GRID_H / 2);
+        snake = [
+          { x: cx, y: cy },
+          { x: cx - 1, y: cy },
+          { x: cx - 2, y: cy },
+        ];
+        direction = { x: 1, y: 0 };
+        nextDirection = { x: 1, y: 0 };
+        score = 0;
+        snakeSpeedLv = 1;
+        bonus = null;
+        bonusTimer = 0;
+        food = spawnSnakeCell();
         updateHud();
-        draw();
-        scheduleTick();
       }
 
-      function togglePause() {
-        if (state === "PLAYING") {
-          state = "PAUSED";
-          clearLoop();
-          updateHud();
-          showOverlay("PAUSED", "スペースキーまたは Resume で再開します。", "#fbbf24", "Resume");
-        } else if (state === "PAUSED" || state === "READY" || state === "GAMEOVER") {
-          startGame();
-        }
+      function currentSnakeDelay() {
+        const cfg = SNAKE_DIFF[difficultySelect.value] || SNAKE_DIFF.normal;
+        const eaten = Math.floor(score / 10);
+        return Math.max(cfg.minMs, cfg.baseMs - eaten * cfg.stepMs);
       }
 
-      function restartGame() {
-        clearLoop();
-        resetBoard();
-        state = "PLAYING";
-        difficultySelect.disabled = true;
-        hideOverlay();
-        updateHud();
-        draw();
-        scheduleTick();
+      function scheduleSnakeTick() {
+        stopLoops();
+        tickTimer = setTimeout(snakeTick, currentSnakeDelay());
       }
 
-      function gameOver() {
-        state = "GAMEOVER";
-        clearLoop();
-        difficultySelect.disabled = false;
-        playTone(170, 0.28, "sawtooth", 0.09);
-        addRankEntry(score);
-        updateHud();
-        showOverlay(
-          "GAME OVER",
-          `スコア: <strong>${score}</strong>（ベスト: ${bestScore}）`,
-          "#f43f5e",
-          "Play Again"
-        );
-      }
-
-      function tick() {
-        if (state !== "PLAYING") return;
-
+      function snakeTick() {
+        if (state !== "PLAYING" || activeGame !== "snake") return;
         direction = nextDirection;
         const head = snake[0];
         const nx = head.x + direction.x;
         const ny = head.y + direction.y;
 
-        if (nx < 0 || nx >= GRID_W || ny < 0 || ny >= GRID_H) {
-          gameOver();
+        if (nx < 0 || nx >= SNAKE_GRID_W || ny < 0 || ny >= SNAKE_GRID_H) {
+          handleGameOver();
           return;
         }
 
@@ -891,7 +917,7 @@
 
         for (let i = 0; i < checkLen; i++) {
           if (snake[i].x === nx && snake[i].y === ny) {
-            gameOver();
+            handleGameOver();
             return;
           }
         }
@@ -901,9 +927,9 @@
         if (eatFood) {
           score += 10;
           playTone(520, 0.08, "triangle", 0.08);
-          food = spawnCell();
+          food = spawnSnakeCell();
           if (!bonus && Math.random() < 0.22) {
-            bonus = spawnCell();
+            bonus = spawnSnakeCell();
             bonusTimer = 45;
           }
         } else if (eatBonus) {
@@ -920,51 +946,287 @@
           if (bonusTimer <= 0) bonus = null;
         }
 
-        const cfg = DIFFICULTIES[difficultySelect.value] || DIFFICULTIES.normal;
-        speedLevel = 1 + Math.floor((cfg.baseMs - currentDelay()) / 15);
+        const cfg = SNAKE_DIFF[difficultySelect.value] || SNAKE_DIFF.normal;
+        snakeSpeedLv = 1 + Math.floor((cfg.baseMs - currentSnakeDelay()) / 15);
 
-        if (score > bestScore) {
-          bestScore = score;
-          saveBest(bestScore);
+        if (score > loadBest("snake")) saveBest("snake", score);
+        updateHud();
+        draw();
+        scheduleSnakeTick();
+      }
+
+      // --- BREAKOUT ---
+      function buildBricks() {
+        brkBricks = [];
+        const rows = 5;
+        const cols = 8;
+        const padX = 24;
+        const padTop = 44;
+        const gap = 8;
+        const bw = (BRK_W - padX * 2 - gap * (cols - 1)) / cols;
+        const bh = 22;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            brkBricks.push({
+              x: padX + c * (bw + gap),
+              y: padTop + r * (bh + gap),
+              w: bw,
+              h: bh,
+              alive: true,
+              color: BRICK_COLORS[r % BRICK_COLORS.length],
+              pts: (rows - r) * 10,
+            });
+          }
+        }
+      }
+
+      function resetBreakoutBall() {
+        const cfg = BRK_DIFF[difficultySelect.value] || BRK_DIFF.normal;
+        const speed = cfg.speed + (brkStage - 1) * 0.45;
+        brkPaddle.w = cfg.paddleW;
+        brkPaddle.x = (BRK_W - brkPaddle.w) / 2;
+        const angle = (Math.random() * 0.5 + 0.25) * Math.PI * (Math.random() < 0.5 ? 1 : -1);
+        brkBall.x = BRK_W / 2;
+        brkBall.y = brkPaddle.y - 12;
+        brkBall.dx = Math.sin(angle) * speed * 0.7;
+        brkBall.dy = -Math.sqrt(Math.max(4, speed * speed - brkBall.dx * brkBall.dx));
+      }
+
+      function resetBreakout() {
+        score = 0;
+        brkLives = 3;
+        brkStage = 1;
+        buildBricks();
+        resetBreakoutBall();
+        updateHud();
+      }
+
+      function breakoutLoop() {
+        if (state !== "PLAYING" || activeGame !== "breakout") return;
+
+        const moveSpeed = 7.5;
+        if (brkKeys.left) brkPaddle.x -= moveSpeed;
+        if (brkKeys.right) brkPaddle.x += moveSpeed;
+        brkPaddle.x = Math.max(0, Math.min(BRK_W - brkPaddle.w, brkPaddle.x));
+
+        brkBall.x += brkBall.dx;
+        brkBall.y += brkBall.dy;
+
+        if (brkBall.x - brkBall.r <= 0) {
+          brkBall.x = brkBall.r;
+          brkBall.dx = Math.abs(brkBall.dx);
+          playTone(340, 0.05, "sine", 0.05);
+        } else if (brkBall.x + brkBall.r >= BRK_W) {
+          brkBall.x = BRK_W - brkBall.r;
+          brkBall.dx = -Math.abs(brkBall.dx);
+          playTone(340, 0.05, "sine", 0.05);
+        }
+
+        if (brkBall.y - brkBall.r <= 0) {
+          brkBall.y = brkBall.r;
+          brkBall.dy = Math.abs(brkBall.dy);
+          playTone(340, 0.05, "sine", 0.05);
+        }
+
+        // Paddle collision
+        if (
+          brkBall.dy > 0 &&
+          brkBall.y + brkBall.r >= brkPaddle.y &&
+          brkBall.y - brkBall.r <= brkPaddle.y + brkPaddle.h &&
+          brkBall.x + brkBall.r >= brkPaddle.x &&
+          brkBall.x - brkBall.r <= brkPaddle.x + brkPaddle.w
+        ) {
+          const hitPos = (brkBall.x - (brkPaddle.x + brkPaddle.w / 2)) / (brkPaddle.w / 2);
+          const clamped = Math.max(-0.92, Math.min(0.92, hitPos));
+          const speed = Math.hypot(brkBall.dx, brkBall.dy);
+          const angle = clamped * (Math.PI / 3);
+          brkBall.dx = speed * Math.sin(angle);
+          brkBall.dy = -speed * Math.cos(angle);
+          brkBall.y = brkPaddle.y - brkBall.r;
+          playTone(460, 0.07, "triangle", 0.08);
+        }
+
+        // Brick collision
+        for (const b of brkBricks) {
+          if (!b.alive) continue;
+          const closestX = Math.max(b.x, Math.min(brkBall.x, b.x + b.w));
+          const closestY = Math.max(b.y, Math.min(brkBall.y, b.y + b.h));
+          const distX = brkBall.x - closestX;
+          const distY = brkBall.y - closestY;
+          if (distX * distX + distY * distY <= brkBall.r * brkBall.r) {
+            b.alive = false;
+            score += b.pts;
+            playTone(620 + b.pts * 3, 0.08, "square", 0.05);
+            if (Math.abs(distX) > Math.abs(distY)) brkBall.dx *= -1;
+            else brkBall.dy *= -1;
+            if (score > loadBest("breakout")) saveBest("breakout", score);
+            break;
+          }
+        }
+
+        // Stage clear
+        if (brkBricks.every((b) => !b.alive)) {
+          brkStage += 1;
+          score += 100;
+          if (score > loadBest("breakout")) saveBest("breakout", score);
+          playTone(880, 0.18, "sine", 0.1);
+          buildBricks();
+          resetBreakoutBall();
+        }
+
+        // Bottom out
+        if (brkBall.y - brkBall.r > BRK_H) {
+          brkLives -= 1;
+          playTone(210, 0.2, "sawtooth", 0.08);
+          if (brkLives <= 0) {
+            updateHud();
+            draw();
+            handleGameOver();
+            return;
+          }
+          resetBreakoutBall();
         }
 
         updateHud();
         draw();
-        scheduleTick();
+        rafId = requestAnimationFrame(breakoutLoop);
       }
 
-      function setDirection(dx, dy) {
-        if (state === "READY") {
-          if (!(dx === -direction.x && dy === -direction.y)) {
-            nextDirection = { x: dx, y: dy };
-          }
-          startGame();
-          return;
+      // --- SHARED CONTROL ---
+      function startGame() {
+        ensureAudio();
+        if (state === "GAMEOVER" || state === "READY") {
+          if (activeGame === "snake") resetSnake();
+          else resetBreakout();
         }
-        if (state !== "PLAYING") return;
-        if (dx + direction.x === 0 && dy + direction.y === 0) return;
-        nextDirection = { x: dx, y: dy };
+        state = "PLAYING";
+        difficultySelect.disabled = true;
+        hideOverlay();
+        updateHud();
+        draw();
+        if (activeGame === "snake") scheduleSnakeTick();
+        else {
+          stopLoops();
+          rafId = requestAnimationFrame(breakoutLoop);
+        }
       }
 
+      function togglePause() {
+        if (state === "PLAYING") {
+          state = "PAUSED";
+          stopLoops();
+          updateHud();
+          showOverlay("PAUSED", "スペースキーまたは Resume で再開します。", "#fbbf24", "Resume");
+        } else {
+          startGame();
+        }
+      }
+
+      function restartGame() {
+        stopLoops();
+        if (activeGame === "snake") resetSnake();
+        else resetBreakout();
+        state = "PLAYING";
+        difficultySelect.disabled = true;
+        hideOverlay();
+        updateHud();
+        draw();
+        if (activeGame === "snake") scheduleSnakeTick();
+        else rafId = requestAnimationFrame(breakoutLoop);
+      }
+
+      function handleGameOver() {
+        state = "GAMEOVER";
+        stopLoops();
+        difficultySelect.disabled = false;
+        playTone(170, 0.28, "sawtooth", 0.09);
+        addRankEntry(activeGame, score);
+        updateHud();
+        const best = loadBest(activeGame);
+        showOverlay(
+          "GAME OVER",
+          `スコア: <strong>${score}</strong>（ベスト: ${best}）`,
+          "#f43f5e",
+          "Play Again"
+        );
+      }
+
+      function switchGame(game) {
+        if (activeGame === game) return;
+        stopLoops();
+        activeGame = game;
+        state = "READY";
+        difficultySelect.disabled = false;
+        brkKeys.left = false;
+        brkKeys.right = false;
+
+        tabSnake.classList.toggle("active", game === "snake");
+        tabSnake.setAttribute("aria-selected", String(game === "snake"));
+        tabBreakout.classList.toggle("active", game === "breakout");
+        tabBreakout.setAttribute("aria-selected", String(game === "breakout"));
+
+        if (game === "snake") {
+          heroTitle.textContent = "NEON SNAKE";
+          heroSub.textContent = "インストール不要でブラウザからすぐ遊べるアーケードゲーム。友だちとスコアを競ってみましょう。";
+          ruleTitle1.textContent = "基本操作";
+          ruleDesc1.textContent = "PCでは矢印キーまたはWASD、スマホ・タブレットでは画面下の方向ボタンで操作します。スペースキーで開始・一時停止、Rキーで即リスタートできます。";
+          ruleTitle2.textContent = "スコアとアイテム";
+          ruleDesc2.textContent = "赤いオーブを取ると +10点。ときどき出現する金色のボーナスオーブを時間内に取ると +30点獲得できます。";
+          ruleTitle3.textContent = "レベルアップ";
+          ruleDesc3.textContent = "スコアが伸びるほどスネークの移動スピードが上がります。壁や自分の体にぶつからないよう慎重に操作しましょう。";
+          resetSnake();
+          showOverlay(
+            "NEON SNAKE",
+            "矢印キー / WASD または下のボタンで操作。<br />スペースキーで開始・一時停止できます。",
+            "#38bdf8",
+            "Play"
+          );
+        } else {
+          heroTitle.textContent = "NEON BREAKOUT";
+          heroSub.textContent = "画面をなぞるか左右キーでパドルを動かして、すべてのブロックを崩そう！";
+          ruleTitle1.textContent = "基本操作";
+          ruleDesc1.textContent = "PCでは左右矢印キー・A/Dキー・マウス移動、スマホやiPadではゲーム画面を指でなぞるか下の◀▶ボタンでパドルを操作します。";
+          ruleTitle2.textContent = "スコアとブロック";
+          ruleDesc2.textContent = "上段のブロックほど高得点（10〜50点）。パドルの端に当てるとボールの角度が大きく変化します。";
+          ruleTitle3.textContent = "ステージクリア";
+          ruleDesc3.textContent = "ブロックをすべて壊すと +100点ボーナスで次のステージへ進みます。ライフは3つです。";
+          resetBreakout();
+          showOverlay(
+            "NEON BREAKOUT",
+            "画面をドラッグ/スワイプ、または ◀ ▶ キーでパドル操作。<br />Playでスタート！",
+            "#38bdf8",
+            "Play"
+          );
+        }
+        renderRanks();
+        draw();
+      }
+
+      // --- DRAWING ---
       function draw() {
+        if (activeGame === "snake") drawSnake();
+        else drawBreakout();
+      }
+
+      function drawSnake() {
         const w = canvas.width;
         const h = canvas.height;
-        const cw = w / GRID_W;
-        const ch = h / GRID_H;
+        const cw = w / SNAKE_GRID_W;
+        const ch = h / SNAKE_GRID_H;
 
         ctx.fillStyle = "#0f172a";
         ctx.fillRect(0, 0, w, h);
 
         ctx.strokeStyle = "#1e293b";
         ctx.lineWidth = 1;
-        for (let x = 1; x < GRID_W; x++) {
+        for (let x = 1; x < SNAKE_GRID_W; x++) {
           const px = Math.round(x * cw) + 0.5;
           ctx.beginPath();
           ctx.moveTo(px, 0);
           ctx.lineTo(px, h);
           ctx.stroke();
         }
-        for (let y = 1; y < GRID_H; y++) {
+        for (let y = 1; y < SNAKE_GRID_H; y++) {
           const py = Math.round(y * ch) + 0.5;
           ctx.beginPath();
           ctx.moveTo(0, py);
@@ -995,6 +1257,44 @@
 
           if (i === 0) drawEyes(x, y, sw, sh);
         }
+      }
+
+      function drawBreakout() {
+        const w = canvas.width;
+        const h = canvas.height;
+        const sx = w / BRK_W;
+        const sy = h / BRK_H;
+
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.save();
+        ctx.scale(sx, sy);
+
+        for (const b of brkBricks) {
+          if (!b.alive) continue;
+          ctx.fillStyle = b.color;
+          roundRect(ctx, b.x, b.y, b.w, b.h, 5);
+          ctx.fill();
+        }
+
+        // Paddle
+        ctx.fillStyle = "#38bdf8";
+        roundRect(ctx, brkPaddle.x, brkPaddle.y, brkPaddle.w, brkPaddle.h, 7);
+        ctx.fill();
+
+        // Ball glow + ball
+        ctx.fillStyle = "rgba(248, 250, 252, 0.25)";
+        ctx.beginPath();
+        ctx.arc(brkBall.x, brkBall.y, brkBall.r * 1.45, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#f8fafc";
+        ctx.beginPath();
+        ctx.arc(brkBall.x, brkBall.y, brkBall.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
       }
 
       function drawOrb(gx, gy, cw, ch, color, glow) {
@@ -1046,27 +1346,85 @@
         c.closePath();
       }
 
+      function setSnakeDirection(dx, dy) {
+        if (state === "READY") {
+          if (!(dx === -direction.x && dy === -direction.y)) {
+            nextDirection = { x: dx, y: dy };
+          }
+          startGame();
+          return;
+        }
+        if (state !== "PLAYING") return;
+        if (dx + direction.x === 0 && dy + direction.y === 0) return;
+        nextDirection = { x: dx, y: dy };
+      }
+
+      // Pointer drag for Breakout paddle
+      function movePaddleToClientX(clientX) {
+        if (activeGame !== "breakout" || state !== "PLAYING") return;
+        const rect = canvas.getBoundingClientRect();
+        const ratio = (clientX - rect.left) / rect.width;
+        const targetX = ratio * BRK_W - brkPaddle.w / 2;
+        brkPaddle.x = Math.max(0, Math.min(BRK_W - brkPaddle.w, targetX));
+      }
+
+      canvas.addEventListener("pointermove", (e) => {
+        if (e.pointerType === "mouse" || e.buttons > 0) {
+          movePaddleToClientX(e.clientX);
+        }
+      });
+
+      canvas.addEventListener("pointerdown", (e) => {
+        movePaddleToClientX(e.clientX);
+      });
+
       document.addEventListener("keydown", (e) => {
         if (document.activeElement === playerNameInput) return;
         const key = e.key;
         if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(key)) {
           e.preventDefault();
         }
-        if (key === "ArrowUp" || key === "w" || key === "W") setDirection(0, -1);
-        else if (key === "ArrowDown" || key === "s" || key === "S") setDirection(0, 1);
-        else if (key === "ArrowLeft" || key === "a" || key === "A") setDirection(-1, 0);
-        else if (key === "ArrowRight" || key === "d" || key === "D") setDirection(1, 0);
-        else if (key === " " || key === "p" || key === "P") togglePause();
+        if (activeGame === "snake") {
+          if (key === "ArrowUp" || key === "w" || key === "W") setSnakeDirection(0, -1);
+          else if (key === "ArrowDown" || key === "s" || key === "S") setSnakeDirection(0, 1);
+          else if (key === "ArrowLeft" || key === "a" || key === "A") setSnakeDirection(-1, 0);
+          else if (key === "ArrowRight" || key === "d" || key === "D") setSnakeDirection(1, 0);
+        } else {
+          if (key === "ArrowLeft" || key === "a" || key === "A") brkKeys.left = true;
+          else if (key === "ArrowRight" || key === "d" || key === "D") brkKeys.right = true;
+        }
+        if (key === " " || key === "p" || key === "P") togglePause();
         else if (key === "r" || key === "R") restartGame();
       });
 
+      document.addEventListener("keyup", (e) => {
+        const key = e.key;
+        if (key === "ArrowLeft" || key === "a" || key === "A") brkKeys.left = false;
+        else if (key === "ArrowRight" || key === "d" || key === "D") brkKeys.right = false;
+      });
+
       document.querySelectorAll(".dpad-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const [dx, dy] = btn.dataset.dir.split(",").map(Number);
-          setDirection(dx, dy);
+        const [dx, dy] = btn.dataset.dir.split(",").map(Number);
+        btn.addEventListener("pointerdown", () => {
+          if (activeGame === "snake") {
+            setSnakeDirection(dx, dy);
+          } else if (state === "PLAYING") {
+            if (dx < 0) brkKeys.left = true;
+            if (dx > 0) brkKeys.right = true;
+          }
+        });
+        btn.addEventListener("pointerup", () => {
+          if (dx < 0) brkKeys.left = false;
+          if (dx > 0) brkKeys.right = false;
+        });
+        btn.addEventListener("pointerleave", () => {
+          if (dx < 0) brkKeys.left = false;
+          if (dx > 0) brkKeys.right = false;
         });
       });
 
+      tabSnake.addEventListener("click", () => switchGame("snake"));
+      tabBreakout.addEventListener("click", () => switchGame("breakout"));
       startBtn.addEventListener("click", startGame);
       pauseBtn.addEventListener("click", togglePause);
       restartBtn.addEventListener("click", restartGame);
@@ -1078,16 +1436,15 @@
 
       difficultySelect.addEventListener("change", () => {
         if (state === "READY" || state === "GAMEOVER") {
-          resetBoard();
+          if (activeGame === "snake") resetSnake();
+          else resetBreakout();
           draw();
         }
       });
 
       clearRankBtn.addEventListener("click", () => {
-        ranks = [];
-        bestScore = 0;
-        saveRanks();
-        saveBest(0);
+        saveRanks(activeGame, []);
+        saveBest(activeGame, 0);
         renderRanks();
         updateHud();
         showToast("ランキングをリセットしました");
@@ -1123,7 +1480,7 @@
 
       window.addEventListener("resize", resizeCanvas);
       window.onload = () => {
-        resetBoard();
+        resetSnake();
         renderRanks();
         resizeCanvas();
       };
