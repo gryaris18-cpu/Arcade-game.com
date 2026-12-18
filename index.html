@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PIXEL ARCADE — Neon Snake &amp; Breakout</title>
+  <title>PIXEL ARCADE — 20種類のブラウザゲーム</title>
   <style>
     :root {
       --bg-page: #070b14;
@@ -17,476 +17,230 @@
       --accent-glow: rgba(56, 189, 248, 0.3);
       --food: #f43f5e;
       --bonus: #fbbf24;
+      --good: #34d399;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
     body {
       font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background: radial-gradient(circle at top center, #131f38 0%, var(--bg-page) 55%);
       color: var(--text-main);
-      line-height: 1.6;
+      line-height: 1.5;
       min-height: 100vh;
+      user-select: none;
+      -webkit-user-select: none;
     }
-
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 0 16px;
-    }
+    a { color: inherit; text-decoration: none; }
+    .container { width: 100%; max-width: 1060px; margin: 0 auto; padding: 0 14px; }
 
     .site-header {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      background: rgba(7, 11, 20, 0.85);
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(7, 11, 20, 0.88);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
     }
-
-    .nav-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      height: 60px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 900;
-      font-size: 1.05rem;
-      letter-spacing: 0.05em;
-      color: var(--accent);
-      text-shadow: 0 0 12px var(--accent-glow);
-      white-space: nowrap;
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      font-size: 0.88rem;
-      color: var(--text-muted);
-    }
-
-    .nav-links a:hover {
-      color: var(--text-main);
-    }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 56px; }
+    .brand { font-weight: 900; font-size: 1.05rem; letter-spacing: 0.05em; color: var(--accent); text-shadow: 0 0 12px var(--accent-glow); white-space: nowrap; }
+    .nav-links { display: flex; align-items: center; gap: 16px; font-size: 0.86rem; color: var(--text-muted); }
+    .nav-links a:hover { color: var(--text-main); }
 
     .btn {
-      background: #1e293b;
-      color: var(--text-main);
-      border: 1px solid #334155;
-      border-radius: 8px;
-      padding: 7px 12px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.15s, border-color 0.15s, transform 0.1s;
-      white-space: nowrap;
+      background: #1e293b; color: var(--text-main); border: 1px solid #334155;
+      border-radius: 8px; padding: 7px 11px; font-size: 0.82rem; font-weight: 600;
+      cursor: pointer; transition: background 0.15s, border-color 0.15s, transform 0.1s;
+      white-space: nowrap; touch-action: manipulation;
     }
+    .btn:hover { background: #283548; border-color: #475569; }
+    .btn:active { transform: scale(0.96); }
+    .btn-primary { background: var(--accent-strong); border-color: var(--accent); }
+    .btn-primary:hover { background: #0369a1; }
+    .btn-active { background: #f59e0b; border-color: #fbbf24; color: #070b14; }
 
-    .btn:hover {
-      background: #283548;
-      border-color: #475569;
-    }
-
-    .btn:active {
-      transform: scale(0.97);
-    }
-
-    .btn-primary {
-      background: var(--accent-strong);
-      border-color: var(--accent);
-    }
-
-    .btn-primary:hover {
-      background: #0369a1;
-    }
-
-    .hero {
-      padding: 24px 0 20px;
-      text-align: center;
-    }
-
+    .hero { padding: 18px 0 14px; text-align: center; }
     .hero-badge {
-      display: inline-block;
-      font-size: 0.75rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      color: var(--accent);
-      background: rgba(56, 189, 248, 0.1);
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      border-radius: 999px;
-      padding: 4px 12px;
-      margin-bottom: 10px;
+      display: inline-block; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em;
+      color: var(--accent); background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 999px; padding: 3px 12px; margin-bottom: 8px;
     }
+    .hero h1 { font-size: clamp(1.5rem, 3.8vw, 2.15rem); font-weight: 900; letter-spacing: 0.02em; }
+    .hero p { color: var(--text-muted); font-size: 0.9rem; max-width: 600px; margin: 6px auto 0; }
 
-    .hero h1 {
-      font-size: clamp(1.6rem, 4vw, 2.3rem);
-      font-weight: 900;
-      letter-spacing: 0.02em;
-    }
-
-    .hero p {
-      color: var(--text-muted);
-      font-size: 0.95rem;
-      max-width: 560px;
-      margin: 8px auto 0;
-    }
-
-    .game-tabs {
-      display: inline-flex;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 4px;
-      gap: 4px;
-      margin-top: 16px;
-    }
-
-    .tab-btn {
-      background: transparent;
-      color: var(--text-muted);
-      border: none;
-      border-radius: 9px;
-      padding: 8px 16px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background 0.15s, color 0.15s;
-    }
-
-    .tab-btn.active {
-      background: var(--accent-strong);
-      color: var(--text-main);
-      box-shadow: 0 2px 10px var(--accent-glow);
-    }
-
-    .play-grid {
+    .game-grid {
       display: grid;
-      grid-template-columns: 1fr 290px;
-      gap: 20px;
-      align-items: start;
-      margin-top: 18px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      margin-top: 14px;
     }
+    .game-tab {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 5px; color: var(--text-muted); font-size: 0.76rem; font-weight: 700;
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px;
+      transition: border-color 0.15s, background 0.15s, color 0.15s;
+      touch-action: manipulation;
+    }
+    .game-tab:hover { border-color: #475569; color: var(--text-main); }
+    .game-tab.active {
+      background: rgba(2, 132, 199, 0.25); border-color: var(--accent); color: var(--text-main);
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+    .game-tab .icon { font-size: 1.15rem; line-height: 1.1; }
 
+    .play-grid { display: grid; grid-template-columns: 1fr 270px; gap: 16px; align-items: start; margin-top: 14px; }
     .game-card, .panel-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+    .game-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .toolbar-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    select, input[type="text"], input[type="number"] {
+      background: #1e293b; color: var(--text-main); border: 1px solid #334155;
+      border-radius: 8px; padding: 6px 9px; font-size: 0.84rem; font-weight: 600;
     }
 
-    .game-toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
-
-    .toolbar-group {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    select, input[type="text"] {
-      background: #1e293b;
-      color: var(--text-main);
-      border: 1px solid #334155;
-      border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 0.84rem;
-      font-weight: 600;
-    }
-
-    .hud {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .stat {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px;
-      text-align: center;
-    }
-
-    .stat-label {
-      font-size: 0.7rem;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-    }
-
-    .stat-value {
-      font-size: 1.15rem;
-      font-weight: 800;
-    }
-
+    .hud { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .stat { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 10px; padding: 7px 6px; text-align: center; }
+    .stat-label { font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .stat-value { font-size: 1.06rem; font-weight: 800; }
     .stat-score .stat-value { color: var(--accent); }
     .stat-best .stat-value { color: var(--bonus); }
 
     .board-wrap {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 6 / 5;
-      background: var(--bg-surface);
-      border: 2px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
-      touch-action: none;
+      position: relative; width: 100%; aspect-ratio: 6 / 5;
+      background: var(--bg-surface); border: 2px solid var(--border); border-radius: 12px;
+      overflow: hidden; touch-action: none;
+    }
+    canvas { display: block; width: 100%; height: 100%; }
+
+    .dom-board {
+      position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+      padding: 12px; background: var(--bg-surface); text-align: center;
+    }
+    .dom-board.active { display: flex; flex-direction: column; gap: 10px; }
+
+    /* Existing DOM games */
+    .grid-2048 {
+      width: 100%; max-width: 330px; aspect-ratio: 1 / 1;
+      display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, 1fr);
+      gap: 6px; background: #1e293b; padding: 6px; border-radius: 12px;
+    }
+    .tile-2048 { border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: clamp(1rem, 3vw, 1.4rem); }
+
+    .grid-ttt { width: 100%; max-width: 280px; aspect-ratio: 1 / 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .cell-ttt { background: #1e293b; border: 2px solid #334155; border-radius: 12px; font-size: clamp(2rem, 5.5vw, 2.8rem); font-weight: 900; cursor: pointer; color: var(--text-main); }
+    .cell-ttt.x { color: #38bdf8; } .cell-ttt.o { color: #f43f5e; }
+
+    .grid-mem { width: 100%; max-width: 320px; aspect-ratio: 1 / 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+    .card-mem { background: #1e293b; border: 2px solid #334155; border-radius: 10px; font-size: clamp(1.25rem, 3.8vw, 1.8rem); cursor: pointer; color: transparent; }
+    .card-mem.open, .card-mem.matched { background: #0f172a; border-color: var(--accent); color: #f8fafc; }
+    .card-mem.matched { border-color: var(--good); opacity: 0.85; }
+
+    .grid-mine { width: 100%; max-width: 320px; aspect-ratio: 1 / 1; display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; }
+    .cell-mine { background: #1e293b; border: 1px solid #334155; border-radius: 5px; font-size: clamp(0.78rem, 2vw, 0.98rem); font-weight: 800; cursor: pointer; color: var(--text-main); padding: 0; }
+    .cell-mine.open { background: #0b1120; border-color: #1e293b; cursor: default; }
+    .cell-mine.mine { background: #9f1239; border-color: #f43f5e; }
+    .cell-mine.flag { background: #78350f; border-color: #fbbf24; }
+
+    .grid-whack { width: 100%; max-width: 300px; aspect-ratio: 1 / 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .hole-whack { background: #090e1a; border: 2px solid #1e293b; border-radius: 14px; font-size: clamp(1.7rem, 5vw, 2.5rem); cursor: pointer; touch-action: manipulation; }
+    .hole-whack.up { background: rgba(56, 189, 248, 0.16); border-color: var(--accent); }
+    .hole-whack.golden { background: rgba(251, 191, 36, 0.22); border-color: var(--bonus); }
+
+    /* New DOM games */
+    .big-emoji { font-size: 3.2rem; line-height: 1.1; }
+    .choice-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .choice-btn {
+      min-width: 82px; padding: 12px 16px; border-radius: 12px; background: #1e293b;
+      border: 2px solid #334155; color: var(--text-main); font-size: 1.05rem; font-weight: 800;
+      cursor: pointer; touch-action: manipulation;
+    }
+    .choice-btn:active { transform: scale(0.95); }
+
+    .react-box {
+      width: 100%; height: 100%; border-radius: 10px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 8px; font-size: 1.35rem; font-weight: 900;
+      cursor: pointer; touch-action: manipulation; padding: 16px;
     }
 
-    canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
+    .tap-circle {
+      width: 170px; height: 170px; border-radius: 50%; background: radial-gradient(circle, #38bdf8, #0284c7);
+      border: 4px solid #7dd3fc; color: #fff; font-size: 1.5rem; font-weight: 900;
+      cursor: pointer; box-shadow: 0 0 28px var(--accent-glow); touch-action: manipulation;
     }
+    .tap-circle:active { transform: scale(0.92); }
+
+    .grid-simon { width: 100%; max-width: 280px; aspect-ratio: 1 / 1; display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .simon-pad { border: 2px solid rgba(255,255,255,0.16); border-radius: 16px; cursor: pointer; opacity: 0.42; transition: opacity 0.08s, transform 0.08s, box-shadow 0.08s, border-color 0.08s; touch-action: manipulation; }
+    .simon-pad.lit { opacity: 1; transform: scale(1.03); border-color: #ffffff; box-shadow: 0 0 28px currentColor; }
+
+    .quiz-prompt { font-size: clamp(1.8rem, 5vw, 2.5rem); font-weight: 900; letter-spacing: 0.03em; }
+
+    .slot-reels { display: flex; gap: 12px; justify-content: center; }
+    .slot-reel {
+      width: 82px; height: 92px; border-radius: 14px; background: #090d16; border: 2px solid #334155;
+      display: flex; align-items: center; justify-content: center; font-size: 2.5rem;
+    }
+
+    .sub-controls { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; font-size: 0.86rem; color: var(--text-muted); }
 
     .overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(7, 11, 20, 0.8);
-      backdrop-filter: blur(4px);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 20px;
-      gap: 10px;
-      transition: opacity 0.18s;
+      position: absolute; inset: 0; background: rgba(7, 11, 20, 0.82); backdrop-filter: blur(4px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 20px; gap: 10px; transition: opacity 0.18s; z-index: 10;
     }
+    .overlay.hidden { opacity: 0; pointer-events: none; }
+    .overlay-title { font-size: 1.6rem; font-weight: 900; letter-spacing: 0.04em; }
+    .overlay-sub { font-size: 0.86rem; color: var(--text-muted); max-width: 320px; }
 
-    .overlay.hidden {
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .overlay-title {
-      font-size: 1.7rem;
-      font-weight: 900;
-      letter-spacing: 0.05em;
-    }
-
-    .overlay-sub {
-      font-size: 0.88rem;
-      color: var(--text-muted);
-      max-width: 310px;
-    }
-
-    .dpad-wrap {
-      margin-top: 12px;
-      display: flex;
-      justify-content: center;
-    }
-
-    .dpad {
-      display: grid;
-      grid-template-columns: repeat(3, 46px);
-      grid-template-rows: repeat(2, 40px);
-      gap: 6px;
-    }
-
-    .dpad-btn {
-      background: #1e293b;
-      color: var(--text-main);
-      border: 1px solid #334155;
-      border-radius: 9px;
-      font-size: 1rem;
-      font-weight: 700;
-      cursor: pointer;
-      touch-action: manipulation;
-    }
-
-    .dpad-btn:active {
-      background: var(--accent-strong);
-      border-color: var(--accent);
-    }
-
+    .dpad-wrap { margin-top: 12px; display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
+    .dpad-wrap.hidden { display: none; }
+    .dpad { display: grid; grid-template-columns: repeat(3, 46px); grid-template-rows: repeat(2, 40px); gap: 6px; }
+    .dpad-btn { background: #1e293b; color: var(--text-main); border: 1px solid #334155; border-radius: 9px; font-size: 1rem; font-weight: 700; cursor: pointer; touch-action: manipulation; }
+    .dpad-btn:active { background: var(--accent-strong); border-color: var(--accent); }
     .dpad-up { grid-column: 2; grid-row: 1; }
     .dpad-left { grid-column: 1; grid-row: 2; }
     .dpad-down { grid-column: 2; grid-row: 2; }
     .dpad-right { grid-column: 3; grid-row: 2; }
 
-    .panel-title {
-      font-size: 1rem;
-      font-weight: 800;
-      margin-bottom: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+    .action-btn {
+      padding: 12px 20px; font-size: 0.9rem; border-radius: 10px; background: var(--accent-strong);
+      border: 1px solid var(--accent); color: #fff; font-weight: 800; cursor: pointer; touch-action: manipulation;
     }
+    .action-btn.hidden { display: none; }
 
-    .player-row {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 12px;
-    }
+    .panel-title { font-size: 0.94rem; font-weight: 800; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .player-row { display: flex; gap: 6px; margin-bottom: 10px; }
+    .player-row input { flex: 1; min-width: 0; }
+    .rank-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .rank-item { display: flex; align-items: center; justify-content: space-between; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; padding: 7px 9px; font-size: 0.82rem; }
+    .rank-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .rank-num { font-weight: 800; color: var(--accent); width: 22px; }
+    .rank-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rank-score { font-weight: 800; color: var(--bonus); }
+    .empty-rank { color: var(--text-muted); font-size: 0.82rem; text-align: center; padding: 14px 8px; background: var(--bg-surface); border-radius: 8px; border: 1px dashed var(--border); }
 
-    .player-row input {
-      flex: 1;
-      min-width: 0;
-    }
+    .section { padding: 26px 0 8px; }
+    .section h2 { font-size: 1.15rem; font-weight: 800; margin-bottom: 10px; }
+    .info-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; font-size: 0.86rem; color: var(--text-muted); }
+    .info-card strong { color: var(--accent); }
 
-    .rank-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .rank-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 0.85rem;
-    }
-
-    .rank-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-
-    .rank-num {
-      font-weight: 800;
-      color: var(--accent);
-      width: 20px;
-    }
-
-    .rank-name {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .rank-score {
-      font-weight: 800;
-      color: var(--bonus);
-    }
-
-    .empty-rank {
-      color: var(--text-muted);
-      font-size: 0.84rem;
-      text-align: center;
-      padding: 16px 8px;
-      background: var(--bg-surface);
-      border-radius: 8px;
-      border: 1px dashed var(--border);
-    }
-
-    .section {
-      padding: 36px 0 12px;
-    }
-
-    .section h2 {
-      font-size: 1.25rem;
-      font-weight: 800;
-      margin-bottom: 14px;
-    }
-
-    .info-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
-    }
-
-    .info-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-    }
-
-    .info-card h3 {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--accent);
-      margin-bottom: 6px;
-    }
-
-    .info-card p {
-      font-size: 0.86rem;
-      color: var(--text-muted);
-    }
-
-    .site-footer {
-      margin-top: 40px;
-      padding: 20px 0 28px;
-      border-top: 1px solid var(--border);
-      text-align: center;
-      font-size: 0.82rem;
-      color: var(--text-muted);
-    }
-
+    .site-footer { margin-top: 28px; padding: 16px 0 24px; border-top: 1px solid var(--border); text-align: center; font-size: 0.8rem; color: var(--text-muted); }
     .toast {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%) translateY(16px);
-      background: #1e293b;
-      color: var(--text-main);
-      border: 1px solid var(--accent);
-      border-radius: 10px;
-      padding: 10px 16px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s, transform 0.2s;
-      z-index: 100;
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(16px);
+      background: #1e293b; color: var(--text-main); border: 1px solid var(--accent); border-radius: 10px;
+      padding: 9px 16px; font-size: 0.84rem; font-weight: 600; opacity: 0; pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s; z-index: 100;
     }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     @media (max-width: 820px) {
-      .play-grid {
-        grid-template-columns: 1fr;
-      }
-      .info-grid {
-        grid-template-columns: 1fr;
-      }
+      .play-grid { grid-template-columns: 1fr; }
+      .game-grid { grid-template-columns: repeat(4, 1fr); }
     }
-
     @media (max-width: 520px) {
-      .nav-links {
-        display: none;
-      }
+      .nav-links { display: none; }
+      .game-grid { grid-template-columns: repeat(2, 1fr); }
+      .game-tab { flex-direction: row; justify-content: center; padding: 7px 6px; }
     }
   </style>
 </head>
@@ -495,7 +249,7 @@
     <div class="container nav-inner">
       <a href="#play" class="brand">PIXEL ARCADE</a>
       <nav class="nav-links" aria-label="メインナビゲーション">
-        <a href="#play">ゲームを遊ぶ</a>
+        <a href="#play">ゲーム一覧</a>
         <a href="#rules">遊び方</a>
         <a href="#about">サイトについて</a>
       </nav>
@@ -505,14 +259,11 @@
 
   <main class="container">
     <section id="play" class="hero">
-      <span class="hero-badge">BROWSER ARCADE</span>
+      <span class="hero-badge">20 GAMES IN 1</span>
       <h1 id="heroTitle">NEON SNAKE</h1>
-      <p id="heroSub">インストール不要でブラウザからすぐ遊べるアーケードゲーム。友だちとスコアを競ってみましょう。</p>
+      <p id="heroSub">インストール不要で遊べる20種類のミニゲーム集。下のボタンからいつでも切り替えられます。</p>
 
-      <div class="game-tabs" role="tablist" aria-label="ゲーム選択">
-        <button id="tabSnake" class="tab-btn active" type="button" role="tab" aria-selected="true">Neon Snake</button>
-        <button id="tabBreakout" class="tab-btn" type="button" role="tab" aria-selected="false">ブロック崩し</button>
-      </div>
+      <div id="gameGrid" class="game-grid" role="tablist" aria-label="ゲーム選択"></div>
 
       <div class="play-grid">
         <div class="game-card">
@@ -548,28 +299,28 @@
 
           <div class="board-wrap" id="boardWrap">
             <canvas id="gameCanvas"></canvas>
+            <div id="domBoard" class="dom-board"></div>
             <div id="overlay" class="overlay">
               <div id="overlayTitle" class="overlay-title" style="color: #38bdf8;">NEON SNAKE</div>
-              <div id="overlaySub" class="overlay-sub">
-                矢印キー / WASD または下のボタンで操作。<br />スペースキーで開始・一時停止できます。
-              </div>
+              <div id="overlaySub" class="overlay-sub">Playを押してスタート！</div>
               <button id="startBtn" class="btn btn-primary" type="button">Play</button>
             </div>
           </div>
 
-          <div class="dpad-wrap">
+          <div id="dpadWrap" class="dpad-wrap">
             <div class="dpad" aria-label="方向ボタン">
               <button class="dpad-btn dpad-up" data-dir="0,-1" type="button" aria-label="上">▲</button>
               <button class="dpad-btn dpad-left" data-dir="-1,0" type="button" aria-label="左">◀</button>
               <button class="dpad-btn dpad-down" data-dir="0,1" type="button" aria-label="下">▼</button>
               <button class="dpad-btn dpad-right" data-dir="1,0" type="button" aria-label="右">▶</button>
             </div>
+            <button id="actionBtn" class="action-btn hidden" type="button">アクション</button>
           </div>
         </div>
 
         <aside class="panel-card" aria-label="スコアランキング">
           <div class="panel-title">
-            <span id="rankTitle">ランキング (Snake)</span>
+            <span id="rankTitle">ランキング</span>
             <button id="clearRankBtn" class="btn" type="button">リセット</button>
           </div>
           <div class="player-row">
@@ -582,908 +333,810 @@
 
     <section id="rules" class="section">
       <h2>遊び方とルール</h2>
-      <div class="info-grid">
-        <div class="info-card">
-          <h3 id="ruleTitle1">基本操作</h3>
-          <p id="ruleDesc1">PCでは矢印キーまたはWASD、スマホ・タブレットでは画面下の方向ボタンで操作します。スペースキーで開始・一時停止、Rキーで即リスタートできます。</p>
-        </div>
-        <div class="info-card">
-          <h3 id="ruleTitle2">スコアとアイテム</h3>
-          <p id="ruleDesc2">赤いオーブを取ると +10点。ときどき出現する金色のボーナスオーブを時間内に取ると +30点獲得できます。</p>
-        </div>
-        <div class="info-card">
-          <h3 id="ruleTitle3">レベルアップ</h3>
-          <p id="ruleDesc3">スコアが伸びるほどスネークの移動スピードが上がります。壁や自分の体にぶつからないよう慎重に操作しましょう。</p>
-        </div>
+      <div class="info-card">
+        <strong id="ruleGameName">Snake</strong>：<span id="ruleText">矢印キー / WASD / 画面下の方向ボタンで操作。</span>
       </div>
     </section>
 
     <section id="about" class="section">
       <h2>このウェブサイトについて</h2>
       <div class="info-card">
-        <p>
-          このサイトは外部サーバーを使わない単一のHTMLファイル（<code>index.html</code>）で構成されています。GitHub Pages や Netlify Drop などにアップロードするだけで、誰でもアクセスできる公開ウェブサイトとしてすぐに運用できます。
-        </p>
+        このサイトは外部サーバーを使わない単一のHTMLファイル（<code>index.html</code>）で構成された20ゲーム入りアーケードサイトです。GitHub Pages にそのままアップロードするだけで、スマホ・iPad・PCから誰でも遊べます。
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="container">PIXEL ARCADE — Browser Game Website</div>
+    <div class="container">PIXEL ARCADE — 20 Browser Games</div>
   </footer>
-
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
     (() => {
-      const BEST_KEY_PREFIX = "pixel_arcade_best_v2_";
-      const RANK_KEY_PREFIX = "pixel_arcade_ranks_v2_";
+      const GAMES = [
+        { id: "snake", icon: "🐍", label: "Snake", title: "NEON SNAKE", type: "canvas", dpad: true, action: null, sub: "赤いオーブで+10点、金色で+30点！", rule: "矢印キー / WASD / 方向ボタンで操作。スペースで一時停止。" },
+        { id: "breakout", icon: "🧱", label: "ブロック崩し", title: "NEON BREAKOUT", type: "canvas", dpad: true, action: null, sub: "パドルを動かしてすべてのブロックを崩そう！", rule: "画面をなぞるか左右キー・◀▶ボタンでパドルを操作。" },
+        { id: "tetris", icon: "🧩", label: "テトリス", title: "NEON TETRIS", type: "canvas", dpad: true, action: "回転", sub: "ブロックを回転させて横一列を消そう！", rule: "◀▶で移動、▼で落下、▲または回転ボタンで回転。" },
+        { id: "g2048", icon: "🔢", label: "2048", title: "NEON 2048", type: "dom", dpad: true, action: null, sub: "同じ数字を合体させて2048を目指そう！", rule: "矢印キー・方向ボタン・スワイプでタイルをスライド。" },
+        { id: "flappy", icon: "🚀", label: "フラッピー", title: "FLAPPY NEON", type: "canvas", dpad: false, action: "ジャンプ", sub: "障害物のすき間をくぐり抜けよう！", rule: "画面タップ / スペース / ジャンプボタンで上昇。" },
+        { id: "ttt", icon: "⭕", label: "〇×ゲーム", title: "TIC-TAC-TOE", type: "dom", dpad: false, action: null, sub: "CPU対戦・2人対戦に対応！", rule: "縦・横・斜めに3つ並べた方の勝ち。" },
+        { id: "memory", icon: "🃏", label: "神経衰弱", title: "MEMORY MATCH", type: "dom", dpad: false, action: null, sub: "16枚から同じ絵柄のペアを見つけよう！", rule: "2枚めくって絵柄をそろえます。少ない手数ほど高得点。" },
+        { id: "mine", icon: "💣", label: "マイン", title: "MINESWEEPER", type: "dom", dpad: false, action: null, sub: "地雷を避けて安全なマスを開けよう！", rule: "マスをタップして開けます。旗モードONで🚩を立てられます。" },
+        { id: "pong", icon: "🏓", label: "ピンポン", title: "NEON PONG", type: "canvas", dpad: true, action: null, sub: "CPUとラリー対戦！先に7点で勝利。", rule: "画面を上下になぞるか▲▼キー・方向ボタンで操作。" },
+        { id: "whack", icon: "🔨", label: "モグラ叩き", title: "WHACK-A-MOLE", type: "dom", dpad: false, action: null, sub: "30秒間に出てくるモグラを叩こう！", rule: "出たターゲットを素早くタップ！王冠は+30点。" },
+        { id: "invader", icon: "👾", label: "インベーダー", title: "SPACE INVADERS", type: "canvas", dpad: true, action: "ショット", sub: "迫りくるエイリアンを撃ち落とそう！", rule: "画面ドラッグか◀▶で移動。自動発射（ショットボタン可）。" },
+        { id: "janken", icon: "✊", label: "じゃんけん", title: "JANKEN STREAK", type: "dom", dpad: false, action: null, sub: "CPU相手に何連勝できるか挑戦！", rule: "グー・チョキ・パーを選んで勝負。負けると連勝リセット。" },
+        { id: "guess", icon: "🎯", label: "数当て", title: "NUMBER GUESS", type: "dom", dpad: false, action: null, sub: "1〜100の秘密の数字を当てよう！", rule: "数字を入力して送信。大きい/小さいのヒントが出ます。" },
+        { id: "reaction", icon: "⚡", label: "反射テスト", title: "REACTION TEST", type: "dom", dpad: false, action: null, sub: "緑色に変わった瞬間にタップ！", rule: "赤は待ち、緑になったらできるだけ早く画面をタップ。" },
+        { id: "clicker", icon: "👆", label: "連打", title: "10s TAP RUSH", type: "dom", dpad: false, action: null, sub: "10秒間で何回タップできるか挑戦！", rule: "真ん中のボタンをひたすら連打しよう！" },
+        { id: "simon", icon: "🌈", label: "サイモン記憶", title: "SIMON MEMORY", type: "dom", dpad: false, action: null, sub: "光った色の順番を覚えて押そう！", rule: "4色パネルの光る順番を記憶して同じ順にタップ。" },
+        { id: "math", icon: "➕", label: "計算クイズ", title: "MATH RUSH", type: "dom", dpad: false, action: null, sub: "30秒で計算問題を解きまくろう！", rule: "表示された計算の答えを4択から選んでタップ。" },
+        { id: "color", icon: "🎨", label: "色当て", title: "COLOR TRICK", type: "dom", dpad: false, action: null, sub: "文字の「意味」ではなく「インクの色」を選べ！", rule: "30秒間、表示された文字の見た目の色を4択でタップ。" },
+        { id: "catch", icon: "🧺", label: "コイン集め", title: "COIN CATCH", type: "canvas", dpad: true, action: null, sub: "落ちてくるコインを集めて爆弾を避けよう！", rule: "画面を左右になぞるか◀▶でカゴを操作。" },
+        { id: "slot", icon: "🎰", label: "スロット", title: "NEON SLOT", type: "dom", dpad: false, action: null, sub: "3つの絵柄をそろえてコインを増やそう！", rule: "1回10コインでSPIN。3つそろうと大当たり！" },
+      ];
 
-      const SNAKE_GRID_W = 24;
-      const SNAKE_GRID_H = 20;
-      const SNAKE_DIFF = {
-        easy: { baseMs: 155, minMs: 80, stepMs: 2 },
-        normal: { baseMs: 125, minMs: 60, stepMs: 3 },
-        hard: { baseMs: 95, minMs: 45, stepMs: 4 },
-      };
+      const BEST_KEY = "pixel_arcade_best_v4_";
+      const RANK_KEY = "pixel_arcade_ranks_v4_";
 
-      const BRK_W = 600;
-      const BRK_H = 500;
-      const BRK_DIFF = {
-        easy: { speed: 4.1, paddleW: 112 },
-        normal: { speed: 5.0, paddleW: 94 },
-        hard: { speed: 6.1, paddleW: 78 },
-      };
-      const BRICK_COLORS = ["#f43f5e", "#fb923c", "#fbbf24", "#34d399", "#38bdf8"];
+      const $ = (id) => document.getElementById(id);
+      const gameGrid = $("gameGrid"), heroTitle = $("heroTitle"), heroSub = $("heroSub");
+      const canvas = $("gameCanvas"), ctx = canvas.getContext("2d"), domBoard = $("domBoard"), boardWrap = $("boardWrap");
+      const overlay = $("overlay"), overlayTitle = $("overlayTitle"), overlaySub = $("overlaySub"), startBtn = $("startBtn");
+      const pauseBtn = $("pauseBtn"), restartBtn = $("restartBtn"), muteBtn = $("muteBtn"), difficultySelect = $("difficultySelect");
+      const scoreVal = $("scoreVal"), midLabel = $("midLabel"), levelVal = $("levelVal"), bestVal = $("bestVal");
+      const dpadWrap = $("dpadWrap"), dpadEl = dpadWrap.querySelector(".dpad"), actionBtn = $("actionBtn");
+      const playerNameInput = $("playerNameInput"), rankTitle = $("rankTitle"), rankList = $("rankList"), clearRankBtn = $("clearRankBtn");
+      const shareBtn = $("shareBtn"), ruleGameName = $("ruleGameName"), ruleText = $("ruleText"), toast = $("toast");
 
-      const canvas = document.getElementById("gameCanvas");
-      const ctx = canvas.getContext("2d");
-      const boardWrap = document.getElementById("boardWrap");
+      let activeId = "snake", state = "READY", score = 0, muted = false, audioCtx = null;
+      let timerId = null, subTimerId = null, rafId = null, toastTimer = null;
+      let holdKeys = { left: false, right: false, up: false, down: false };
 
-      const heroTitle = document.getElementById("heroTitle");
-      const heroSub = document.getElementById("heroSub");
-      const tabSnake = document.getElementById("tabSnake");
-      const tabBreakout = document.getElementById("tabBreakout");
-
-      const scoreVal = document.getElementById("scoreVal");
-      const midLabel = document.getElementById("midLabel");
-      const levelVal = document.getElementById("levelVal");
-      const bestVal = document.getElementById("bestVal");
-      const overlay = document.getElementById("overlay");
-      const overlayTitle = document.getElementById("overlayTitle");
-      const overlaySub = document.getElementById("overlaySub");
-      const startBtn = document.getElementById("startBtn");
-      const pauseBtn = document.getElementById("pauseBtn");
-      const restartBtn = document.getElementById("restartBtn");
-      const muteBtn = document.getElementById("muteBtn");
-      const difficultySelect = document.getElementById("difficultySelect");
-      const playerNameInput = document.getElementById("playerNameInput");
-      const rankTitle = document.getElementById("rankTitle");
-      const rankList = document.getElementById("rankList");
-      const clearRankBtn = document.getElementById("clearRankBtn");
-      const shareBtn = document.getElementById("shareBtn");
-      const toast = document.getElementById("toast");
-
-      const ruleTitle1 = document.getElementById("ruleTitle1");
-      const ruleDesc1 = document.getElementById("ruleDesc1");
-      const ruleTitle2 = document.getElementById("ruleTitle2");
-      const ruleDesc2 = document.getElementById("ruleDesc2");
-      const ruleTitle3 = document.getElementById("ruleTitle3");
-      const ruleDesc3 = document.getElementById("ruleDesc3");
-
-      let activeGame = "snake"; // "snake" | "breakout"
-      let state = "READY"; // READY | PLAYING | PAUSED | GAMEOVER
-      let score = 0;
-      let muted = false;
-      let audioCtx = null;
-      let toastTimer = null;
-      let tickTimer = null;
-      let rafId = null;
-
-      // Snake state
-      let snake = [];
-      let direction = { x: 1, y: 0 };
-      let nextDirection = { x: 1, y: 0 };
-      let food = { x: 0, y: 0 };
-      let bonus = null;
-      let bonusTimer = 0;
-      let snakeSpeedLv = 1;
-
-      // Breakout state
-      let brkPaddle = { x: 250, w: 94, h: 14, y: 462 };
-      let brkBall = { x: 300, y: 444, dx: 3.4, dy: -3.6, r: 8 };
-      let brkBricks = [];
-      let brkLives = 3;
-      let brkStage = 1;
-      let brkKeys = { left: false, right: false };
-
+      const getMeta = (id) => GAMES.find((g) => g.id === id) || GAMES[0];
       function showToast(msg) {
-        toast.textContent = msg;
-        toast.classList.add("show");
+        toast.textContent = msg; toast.classList.add("show");
         if (toastTimer) clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 2000);
       }
-
-      function loadBest(game) {
-        try {
-          return parseInt(localStorage.getItem(BEST_KEY_PREFIX + game) || "0", 10) || 0;
-        } catch {
-          return 0;
-        }
-      }
-
-      function saveBest(game, val) {
-        try {
-          localStorage.setItem(BEST_KEY_PREFIX + game, String(val));
-        } catch {
-          // ignore
-        }
-      }
-
-      function loadRanks(game) {
-        try {
-          const raw = JSON.parse(localStorage.getItem(RANK_KEY_PREFIX + game) || "[]");
-          return Array.isArray(raw) ? raw : [];
-        } catch {
-          return [];
-        }
-      }
-
-      function saveRanks(game, list) {
-        try {
-          localStorage.setItem(RANK_KEY_PREFIX + game, JSON.stringify(list));
-        } catch {
-          // ignore
-        }
-      }
-
-      function addRankEntry(game, finalScore) {
-        if (finalScore <= 0) return;
+      function loadBest(id) { try { return parseInt(localStorage.getItem(BEST_KEY + id) || "0", 10) || 0; } catch { return 0; } }
+      function saveBest(id, val) { if (val > loadBest(id)) { try { localStorage.setItem(BEST_KEY + id, String(val)); } catch {} } }
+      function loadRanks(id) { try { const a = JSON.parse(localStorage.getItem(RANK_KEY + id) || "[]"); return Array.isArray(a) ? a : []; } catch { return []; } }
+      function addRank(id, val) {
+        if (val <= 0) return;
         const name = (playerNameInput.value || "").trim() || "Player";
-        const list = loadRanks(game);
-        list.push({ name, score: finalScore, diff: difficultySelect.value });
+        const list = loadRanks(id);
+        list.push({ name, score: val, diff: difficultySelect.value });
         list.sort((a, b) => b.score - a.score);
-        saveRanks(game, list.slice(0, 7));
+        try { localStorage.setItem(RANK_KEY + id, JSON.stringify(list.slice(0, 6))); } catch {}
         renderRanks();
       }
-
       function renderRanks() {
-        const list = loadRanks(activeGame);
-        rankTitle.textContent = activeGame === "snake" ? "ランキング (Snake)" : "ランキング (ブロック崩し)";
+        const meta = getMeta(activeId);
+        rankTitle.textContent = `ランキング (${meta.label})`;
+        const list = loadRanks(activeId);
         rankList.innerHTML = "";
-        if (list.length === 0) {
-          const empty = document.createElement("li");
-          empty.className = "empty-rank";
-          empty.textContent = "まだ記録がありません。プレイしてスコアを残しましょう！";
-          rankList.appendChild(empty);
-          return;
-        }
-        list.forEach((item, idx) => {
+        if (!list.length) { rankList.innerHTML = `<li class="empty-rank">まだ記録がありません</li>`; return; }
+        list.forEach((item, i) => {
           const li = document.createElement("li");
           li.className = "rank-item";
-
-          const left = document.createElement("div");
-          left.className = "rank-left";
-
-          const num = document.createElement("span");
-          num.className = "rank-num";
-          num.textContent = `#${idx + 1}`;
-
-          const name = document.createElement("span");
-          name.className = "rank-name";
-          name.textContent = `${item.name} (${item.diff})`;
-
-          const sc = document.createElement("span");
-          sc.className = "rank-score";
-          sc.textContent = `${item.score}`;
-
-          left.appendChild(num);
-          left.appendChild(name);
-          li.appendChild(left);
-          li.appendChild(sc);
+          li.innerHTML = `<div class="rank-left"><span class="rank-num">#${i + 1}</span><span class="rank-name"></span></div><span class="rank-score">${item.score}</span>`;
+          li.querySelector(".rank-name").textContent = `${item.name} (${item.diff})`;
           rankList.appendChild(li);
         });
       }
-
-      function ensureAudio() {
-        if (muted) return null;
-        if (!audioCtx) {
-          const AudioCtor = window.AudioContext || window.webkitAudioContext;
-          if (AudioCtor) audioCtx = new AudioCtor();
-        }
-        if (audioCtx && audioCtx.state === "suspended") {
-          audioCtx.resume().catch(() => {});
-        }
-        return audioCtx;
+      function playTone(freq, dur, type = "sine", vol = 0.06) {
+        if (muted) return;
+        if (!audioCtx) { const C = window.AudioContext || window.webkitAudioContext; if (C) audioCtx = new C(); }
+        if (!audioCtx) return;
+        if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = type; o.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        g.gain.setValueAtTime(vol, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + dur);
       }
-
-      function playTone(freq, duration, type = "sine", gainVal = 0.08) {
-        const ac = ensureAudio();
-        if (!ac || muted) return;
-        const osc = ac.createOscillator();
-        const gain = ac.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, ac.currentTime);
-        gain.gain.setValueAtTime(gainVal, ac.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + duration);
-        osc.connect(gain);
-        gain.connect(ac.destination);
-        osc.start();
-        osc.stop(ac.currentTime + duration);
-      }
-
       function stopLoops() {
-        if (tickTimer !== null) {
-          clearTimeout(tickTimer);
-          tickTimer = null;
-        }
-        if (rafId !== null) {
-          cancelAnimationFrame(rafId);
-          rafId = null;
-        }
+        if (timerId !== null) { clearTimeout(timerId); clearInterval(timerId); timerId = null; }
+        if (subTimerId !== null) { clearTimeout(subTimerId); clearInterval(subTimerId); subTimerId = null; }
+        if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
+        if (typeof smTapTimer !== "undefined" && smTapTimer !== null) { clearTimeout(smTapTimer); smTapTimer = null; }
       }
-
-      function resizeCanvas() {
-        const rect = boardWrap.getBoundingClientRect();
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.max(240, Math.floor(rect.width * dpr));
-        canvas.height = Math.max(200, Math.floor(rect.height * dpr));
-        draw();
-      }
-
-      function updateHud() {
-        const best = loadBest(activeGame);
-        scoreVal.textContent = String(score);
-        bestVal.textContent = String(best);
-        if (activeGame === "snake") {
-          midLabel.textContent = "Speed";
-          levelVal.textContent = `LV ${snakeSpeedLv}`;
-        } else {
-          midLabel.textContent = "Stage / Lives";
-          levelVal.textContent = `ST ${brkStage} · ♥${brkLives}`;
-        }
-        pauseBtn.textContent = state === "PAUSED" ? "Resume" : "Pause";
-      }
-
-      function showOverlay(title, sub, color, btnText) {
-        overlayTitle.textContent = title;
-        overlayTitle.style.color = color;
-        overlaySub.innerHTML = sub;
-        startBtn.textContent = btnText;
+      function showOverlay(title, sub, color = "#38bdf8", btnText = "Play") {
+        overlayTitle.textContent = title; overlayTitle.style.color = color;
+        overlaySub.innerHTML = sub; startBtn.textContent = btnText;
         overlay.classList.remove("hidden");
       }
-
-      function hideOverlay() {
-        overlay.classList.add("hidden");
+      const hideOverlay = () => overlay.classList.add("hidden");
+      function setHud(sc, label, mid) {
+        score = sc; scoreVal.textContent = String(sc); midLabel.textContent = label;
+        levelVal.textContent = mid; bestVal.textContent = String(loadBest(activeId));
+        pauseBtn.textContent = state === "PAUSED" ? "Resume" : "Pause";
+      }
+      function endGame(title, msg, color = "#f43f5e", record = true) {
+        state = "GAMEOVER"; stopLoops(); difficultySelect.disabled = false;
+        if (record) { saveBest(activeId, score); addRank(activeId, score); }
+        bestVal.textContent = String(loadBest(activeId));
+        showOverlay(title, msg, color, "Play Again");
+      }
+      function roundRect(c, x, y, w, h, r) {
+        c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r);
+        c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+      }
+      function resizeCanvas() {
+        const rect = boardWrap.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(240, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(200, Math.floor(rect.height * dpr));
+        drawCanvasGame();
       }
 
-      // --- SNAKE ---
-      function spawnSnakeCell() {
-        const occupied = new Set(snake.map((s) => `${s.x},${s.y}`));
-        if (bonus) occupied.add(`${bonus.x},${bonus.y}`);
-        const free = [];
-        for (let x = 0; x < SNAKE_GRID_W; x++) {
-          for (let y = 0; y < SNAKE_GRID_H; y++) {
-            if (!occupied.has(`${x},${y}`)) free.push({ x, y });
-          }
-        }
+      // Build 20 tabs
+      GAMES.forEach((g) => {
+        const btn = document.createElement("button");
+        btn.className = "game-tab" + (g.id === activeId ? " active" : "");
+        btn.type = "button"; btn.dataset.game = g.id;
+        btn.innerHTML = `<span class="icon">${g.icon}</span><span>${g.label}</span>`;
+        btn.addEventListener("click", () => switchGame(g.id));
+        gameGrid.appendChild(btn);
+      });
+
+      // 1. SNAKE
+      const SN_W = 24, SN_H = 20;
+      const SN_DIFF = { easy: [155, 80, 2], normal: [125, 60, 3], hard: [95, 45, 4] };
+      let snBody = [], snDir = { x: 1, y: 0 }, snNext = { x: 1, y: 0 }, snFood = { x: 0, y: 0 }, snBonus = null, snBT = 0;
+      function snSpawn() {
+        const occ = new Set(snBody.map((s) => `${s.x},${s.y}`)); if (snBonus) occ.add(`${snBonus.x},${snBonus.y}`);
+        const free = []; for (let x = 0; x < SN_W; x++) for (let y = 0; y < SN_H; y++) if (!occ.has(`${x},${y}`)) free.push({ x, y });
         return free.length ? free[Math.floor(Math.random() * free.length)] : { x: 0, y: 0 };
       }
-
-      function resetSnake() {
-        const cx = Math.floor(SNAKE_GRID_W / 2);
-        const cy = Math.floor(SNAKE_GRID_H / 2);
-        snake = [
-          { x: cx, y: cy },
-          { x: cx - 1, y: cy },
-          { x: cx - 2, y: cy },
-        ];
-        direction = { x: 1, y: 0 };
-        nextDirection = { x: 1, y: 0 };
-        score = 0;
-        snakeSpeedLv = 1;
-        bonus = null;
-        bonusTimer = 0;
-        food = spawnSnakeCell();
-        updateHud();
+      function snReset() { snBody = [{ x: 12, y: 10 }, { x: 11, y: 10 }, { x: 10, y: 10 }]; snDir = { x: 1, y: 0 }; snNext = { x: 1, y: 0 }; snBonus = null; snBT = 0; snFood = snSpawn(); setHud(0, "Speed", "LV 1"); }
+      function snTick() {
+        if (state !== "PLAYING" || activeId !== "snake") return;
+        snDir = snNext; const h = snBody[0], nx = h.x + snDir.x, ny = h.y + snDir.y;
+        if (nx < 0 || nx >= SN_W || ny < 0 || ny >= SN_H) { playTone(170, 0.25, "sawtooth"); return endGame("GAME OVER", `スコア: <strong>${score}</strong>`); }
+        const ef = nx === snFood.x && ny === snFood.y, eb = snBonus && nx === snBonus.x && ny === snBonus.y;
+        for (let i = 0; i < (ef || eb ? snBody.length : snBody.length - 1); i++) if (snBody[i].x === nx && snBody[i].y === ny) { playTone(170, 0.25, "sawtooth"); return endGame("GAME OVER", `スコア: <strong>${score}</strong>`); }
+        snBody.unshift({ x: nx, y: ny });
+        if (ef) { score += 10; playTone(520, 0.08, "triangle"); snFood = snSpawn(); if (!snBonus && Math.random() < 0.22) { snBonus = snSpawn(); snBT = 45; } }
+        else if (eb) { score += 30; playTone(780, 0.14); snBonus = null; snBT = 0; }
+        else snBody.pop();
+        if (snBonus && --snBT <= 0) snBonus = null;
+        const [base, min, step] = SN_DIFF[difficultySelect.value] || SN_DIFF.normal;
+        const delay = Math.max(min, base - Math.floor(score / 10) * step);
+        saveBest("snake", score); setHud(score, "Speed", `LV ${1 + Math.floor((base - delay) / 15)}`); snDraw();
+        timerId = setTimeout(snTick, delay);
+      }
+      function snDraw() {
+        const w = canvas.width, h = canvas.height, cw = w / SN_W, ch = h / SN_H;
+        ctx.fillStyle = "#0f172a"; ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 1;
+        for (let x = 1; x < SN_W; x++) { ctx.beginPath(); ctx.moveTo(x * cw, 0); ctx.lineTo(x * cw, h); ctx.stroke(); }
+        for (let y = 1; y < SN_H; y++) { ctx.beginPath(); ctx.moveTo(0, y * ch); ctx.lineTo(w, y * ch); ctx.stroke(); }
+        const orb = (g, c, gl) => { const cx = (g.x + 0.5) * cw, cy = (g.y + 0.5) * ch, r = Math.min(cw, ch) * 0.34; ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(cx, cy, r * 1.35, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = c; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill(); };
+        orb(snFood, "#f43f5e", "rgba(244,63,94,0.3)"); if (snBonus) orb(snBonus, "#fbbf24", "rgba(251,191,36,0.35)");
+        snBody.forEach((s, i) => { const p = Math.max(1.5, cw * 0.08); ctx.fillStyle = i === 0 ? "#38bdf8" : i > snBody.length * 0.7 ? "#0369a1" : "#0ea5e9"; roundRect(ctx, s.x * cw + p, s.y * ch + p, cw - p * 2, ch - p * 2, Math.min(6, cw * 0.22)); ctx.fill(); });
       }
 
-      function currentSnakeDelay() {
-        const cfg = SNAKE_DIFF[difficultySelect.value] || SNAKE_DIFF.normal;
-        const eaten = Math.floor(score / 10);
-        return Math.max(cfg.minMs, cfg.baseMs - eaten * cfg.stepMs);
+      // 2. BREAKOUT
+      const BK_W = 600, BK_H = 500, BK_COLS = ["#f43f5e", "#fb923c", "#fbbf24", "#34d399", "#38bdf8"];
+      let bkPad = { x: 250, y: 462, w: 94, h: 14 }, bkBall = { x: 300, y: 444, dx: 3, dy: -4, r: 8 }, bkBricks = [], bkLives = 3, bkStage = 1;
+      function bkBuild() { bkBricks = []; const bw = (BK_W - 48 - 7 * 8) / 8; for (let r = 0; r < 5; r++) for (let c = 0; c < 8; c++) bkBricks.push({ x: 24 + c * (bw + 8), y: 44 + r * 30, w: bw, h: 22, alive: true, color: BK_COLS[r], pts: (5 - r) * 10 }); }
+      function bkResetBall() {
+        const [sp, pw] = ({ easy: [4.2, 112], normal: [5.1, 94], hard: [6.2, 78] })[difficultySelect.value] || [5.1, 94];
+        const spd = sp + (bkStage - 1) * 0.4; bkPad.w = pw; bkPad.x = (BK_W - pw) / 2; bkBall.x = BK_W / 2; bkBall.y = bkPad.y - 14;
+        const a = (Math.random() * 0.4 + 0.2) * (Math.random() < 0.5 ? 1 : -1); bkBall.dx = Math.sin(a) * spd; bkBall.dy = -Math.cos(a) * spd;
+      }
+      function bkReset() { bkLives = 3; bkStage = 1; bkBuild(); bkResetBall(); setHud(0, "Stage", "ST 1 · ♥3"); }
+      function bkLoop() {
+        if (state !== "PLAYING" || activeId !== "breakout") return;
+        if (holdKeys.left) bkPad.x -= 8; if (holdKeys.right) bkPad.x += 8;
+        bkPad.x = Math.max(0, Math.min(BK_W - bkPad.w, bkPad.x));
+        bkBall.x += bkBall.dx; bkBall.y += bkBall.dy;
+        if (bkBall.x - bkBall.r <= 0) { bkBall.x = bkBall.r; bkBall.dx = Math.abs(bkBall.dx); }
+        if (bkBall.x + bkBall.r >= BK_W) { bkBall.x = BK_W - bkBall.r; bkBall.dx = -Math.abs(bkBall.dx); }
+        if (bkBall.y - bkBall.r <= 0) { bkBall.y = bkBall.r; bkBall.dy = Math.abs(bkBall.dy); }
+        if (bkBall.dy > 0 && bkBall.y + bkBall.r >= bkPad.y && bkBall.y - bkBall.r <= bkPad.y + bkPad.h && bkBall.x + bkBall.r >= bkPad.x && bkBall.x - bkBall.r <= bkPad.x + bkPad.w) {
+          const hit = Math.max(-0.9, Math.min(0.9, (bkBall.x - (bkPad.x + bkPad.w / 2)) / (bkPad.w / 2)));
+          const spd = Math.hypot(bkBall.dx, bkBall.dy), a = hit * (Math.PI / 3);
+          bkBall.dx = spd * Math.sin(a); bkBall.dy = -spd * Math.cos(a); bkBall.y = bkPad.y - bkBall.r; playTone(460, 0.06, "triangle");
+        }
+        for (const b of bkBricks) {
+          if (!b.alive) continue;
+          const cx = Math.max(b.x, Math.min(bkBall.x, b.x + b.w)), cy = Math.max(b.y, Math.min(bkBall.y, b.y + b.h));
+          const dx = bkBall.x - cx, dy = bkBall.y - cy;
+          if (dx * dx + dy * dy <= bkBall.r * bkBall.r) {
+            b.alive = false; score += b.pts; saveBest("breakout", score); playTone(640, 0.06, "square", 0.04);
+            if (Math.abs(dx) > Math.abs(dy)) bkBall.dx *= -1; else bkBall.dy *= -1; break;
+          }
+        }
+        if (bkBricks.every((b) => !b.alive)) { bkStage++; score += 100; saveBest("breakout", score); playTone(880, 0.16); bkBuild(); bkResetBall(); }
+        if (bkBall.y - bkBall.r > BK_H) { bkLives--; playTone(200, 0.2, "sawtooth"); if (bkLives <= 0) { setHud(score, "Stage", `ST ${bkStage} · ♥0`); return endGame("GAME OVER", `スコア: <strong>${score}</strong>`); } bkResetBall(); }
+        setHud(score, "Stage", `ST ${bkStage} · ♥${bkLives}`); bkDraw(); rafId = requestAnimationFrame(bkLoop);
+      }
+      function bkDraw() {
+        ctx.fillStyle = "#0f172a"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.save(); ctx.scale(canvas.width / BK_W, canvas.height / BK_H);
+        bkBricks.forEach((b) => { if (!b.alive) return; ctx.fillStyle = b.color; roundRect(ctx, b.x, b.y, b.w, b.h, 5); ctx.fill(); });
+        ctx.fillStyle = "#38bdf8"; roundRect(ctx, bkPad.x, bkPad.y, bkPad.w, bkPad.h, 7); ctx.fill();
+        ctx.fillStyle = "#f8fafc"; ctx.beginPath(); ctx.arc(bkBall.x, bkBall.y, bkBall.r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
       }
 
-      function scheduleSnakeTick() {
-        stopLoops();
-        tickTimer = setTimeout(snakeTick, currentSnakeDelay());
+      // 3. TETRIS
+      const TT_COLS = 10, TT_ROWS = 20;
+      const TT_SHAPES = [[[1,1,1,1]],[[1,1],[1,1]],[[0,1,0],[1,1,1]],[[1,0,0],[1,1,1]],[[0,0,1],[1,1,1]],[[0,1,1],[1,1,0]],[[1,1,0],[0,1,1]]];
+      const TT_COLORS = ["#38bdf8","#fbbf24","#c084fc","#3b82f6","#fb923c","#34d399","#f43f5e"];
+      let ttBoard = [], ttCur = null, ttLines = 0;
+      function ttNewPiece() { const i = Math.floor(Math.random() * TT_SHAPES.length); ttCur = { m: TT_SHAPES[i].map((r) => [...r]), c: TT_COLORS[i], x: 3, y: 0 }; return !ttCollide(ttCur.m, ttCur.x, ttCur.y); }
+      function ttCollide(m, ox, oy) { for (let r = 0; r < m.length; r++) for (let c = 0; c < m[r].length; c++) { if (!m[r][c]) continue; const x = ox + c, y = oy + r; if (x < 0 || x >= TT_COLS || y >= TT_ROWS || (y >= 0 && ttBoard[y][x])) return true; } return false; }
+      function ttMerge() {
+        ttCur.m.forEach((row, r) => row.forEach((v, c) => { if (v && ttCur.y + r >= 0) ttBoard[ttCur.y + r][ttCur.x + c] = ttCur.c; }));
+        let cl = 0; for (let r = TT_ROWS - 1; r >= 0; r--) if (ttBoard[r].every(Boolean)) { ttBoard.splice(r, 1); ttBoard.unshift(Array(TT_COLS).fill(null)); cl++; r++; }
+        if (cl) { ttLines += cl; score += [0,100,300,500,800][cl] || 800; saveBest("tetris", score); playTone(720, 0.12, "triangle"); }
+        if (!ttNewPiece()) { playTone(160, 0.3, "sawtooth"); endGame("GAME OVER", `ライン: ${ttLines}<br>スコア: <strong>${score}</strong>`); return false; }
+        return true;
+      }
+      function ttMove(dx, dy) { if (!ttCur || state !== "PLAYING") return false; if (!ttCollide(ttCur.m, ttCur.x + dx, ttCur.y + dy)) { ttCur.x += dx; ttCur.y += dy; ttDraw(); return true; } return false; }
+      function ttRotate() { if (!ttCur || state !== "PLAYING") return; const rot = ttCur.m[0].map((_, c) => ttCur.m.map((r) => r[c]).reverse()); if (!ttCollide(rot, ttCur.x, ttCur.y)) ttCur.m = rot; else if (!ttCollide(rot, ttCur.x - 1, ttCur.y)) { ttCur.m = rot; ttCur.x--; } else if (!ttCollide(rot, ttCur.x + 1, ttCur.y)) { ttCur.m = rot; ttCur.x++; } playTone(480, 0.04); ttDraw(); }
+      function ttReset() { ttBoard = Array.from({ length: TT_ROWS }, () => Array(TT_COLS).fill(null)); ttLines = 0; ttNewPiece(); setHud(0, "Lines", "0"); }
+      function ttTick() {
+        if (state !== "PLAYING" || activeId !== "tetris") return;
+        if (!ttMove(0, 1) && !ttMerge()) return;
+        setHud(score, "Lines", String(ttLines)); ttDraw();
+        const base = ({ easy: 620, normal: 460, hard: 300 })[difficultySelect.value] || 460;
+        timerId = setTimeout(ttTick, Math.max(110, base - Math.floor(ttLines / 5) * 35));
+      }
+      function ttDraw() {
+        const w = canvas.width, h = canvas.height; ctx.fillStyle = "#090d16"; ctx.fillRect(0, 0, w, h);
+        const cell = Math.floor(Math.min((w - 20) / TT_COLS, (h - 20) / TT_ROWS));
+        const ox = Math.floor((w - cell * TT_COLS) / 2), oy = Math.floor((h - cell * TT_ROWS) / 2);
+        ctx.fillStyle = "#0f172a"; ctx.fillRect(ox, oy, cell * TT_COLS, cell * TT_ROWS);
+        const blk = (c, r, col) => { ctx.fillStyle = col; roundRect(ctx, ox + c * cell + 1, oy + r * cell + 1, cell - 2, cell - 2, 3); ctx.fill(); };
+        ttBoard.forEach((row, r) => row.forEach((v, c) => { if (v) blk(c, r, v); }));
+        if (ttCur) ttCur.m.forEach((row, r) => row.forEach((v, c) => { if (v) blk(ttCur.x + c, ttCur.y + r, ttCur.c); }));
       }
 
-      function snakeTick() {
-        if (state !== "PLAYING" || activeGame !== "snake") return;
-        direction = nextDirection;
-        const head = snake[0];
-        const nx = head.x + direction.x;
-        const ny = head.y + direction.y;
+      // 4. 2048
+      let g2Grid = [];
+      const G2_C = { 0:["#0f172a","#475569"], 2:["#1e293b","#f8fafc"], 4:["#334155","#f8fafc"], 8:["#0284c7","#fff"], 16:["#0369a1","#fff"], 32:["#7c3aed","#fff"], 64:["#db2777","#fff"], 128:["#d97706","#fff"], 256:["#ca8a04","#fff"], 512:["#059669","#fff"], 1024:["#0d9488","#fff"], 2048:["#f43f5e","#fff"] };
+      function g2Spawn() { const e = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) if (!g2Grid[r][c]) e.push([r, c]); if (e.length) { const [r, c] = e[Math.floor(Math.random() * e.length)]; g2Grid[r][c] = Math.random() < 0.9 ? 2 : 4; } }
+      function g2Slide(row) { const a = row.filter(Boolean); let g = 0; for (let i = 0; i < a.length - 1; i++) if (a[i] === a[i+1]) { a[i] *= 2; g += a[i]; a.splice(i+1, 1); } while (a.length < 4) a.push(0); return [a, g]; }
+      function g2Move(dx, dy) {
+        if (state !== "PLAYING" || activeId !== "g2048") return;
+        const bef = JSON.stringify(g2Grid); let g = 0;
+        if (dx) for (let r = 0; r < 4; r++) { let row = [...g2Grid[r]]; if (dx > 0) row.reverse(); const [res, gg] = g2Slide(row); if (dx > 0) res.reverse(); g2Grid[r] = res; g += gg; }
+        else for (let c = 0; c < 4; c++) { let col = [0,1,2,3].map((r) => g2Grid[r][c]); if (dy > 0) col.reverse(); const [res, gg] = g2Slide(col); if (dy > 0) res.reverse(); for (let r = 0; r < 4; r++) g2Grid[r][c] = res[r]; g += gg; }
+        if (JSON.stringify(g2Grid) !== bef) {
+          score += g; saveBest("g2048", score); g2Spawn(); playTone(g ? 620 : 320, 0.06, "triangle"); g2Render();
+          const mx = Math.max(...g2Grid.flat()); setHud(score, "Max", String(mx));
+          let can = false; for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) if (!g2Grid[r][c] || (c < 3 && g2Grid[r][c] === g2Grid[r][c+1]) || (r < 3 && g2Grid[r][c] === g2Grid[r+1][c])) can = true;
+          if (!can) endGame("GAME OVER", `最大タイル: ${mx}<br>スコア: <strong>${score}</strong>`);
+        }
+      }
+      function g2Render() { domBoard.innerHTML = `<div class="grid-2048" id="g2El"></div>`; const el = $("g2El"); g2Grid.flat().forEach((v) => { const d = document.createElement("div"); d.className = "tile-2048"; const [bg, fg] = G2_C[v] || ["#f43f5e", "#fff"]; d.style.background = bg; d.style.color = fg; d.textContent = v || ""; el.appendChild(d); }); }
+      function g2Reset() { g2Grid = Array.from({ length: 4 }, () => [0,0,0,0]); g2Spawn(); g2Spawn(); g2Render(); setHud(0, "Max", String(Math.max(...g2Grid.flat()))); }
 
-        if (nx < 0 || nx >= SNAKE_GRID_W || ny < 0 || ny >= SNAKE_GRID_H) {
-          handleGameOver();
+      // 5. FLAPPY
+      const FL_W = 600, FL_H = 500; let flBird = { x: 140, y: 240, vy: 0, r: 14 }, flPipes = [], flFrame = 0;
+      function flReset() { flBird = { x: 140, y: 240, vy: 0, r: 14 }; flPipes = []; flFrame = 0; setHud(0, "Pipes", "0"); }
+      function flJump() { if (state === "PLAYING" && activeId === "flappy") { flBird.vy = -7.6; playTone(560, 0.08); } }
+      function flLoop() {
+        if (state !== "PLAYING" || activeId !== "flappy") return;
+        const [grav, gap, spd] = ({ easy: [0.36, 158, 3.0], normal: [0.42, 138, 3.5], hard: [0.48, 122, 4.1] })[difficultySelect.value] || [0.42, 138, 3.5];
+        flBird.vy += grav; flBird.y += flBird.vy; flFrame++;
+        if (flFrame % 85 === 1) flPipes.push({ x: FL_W, top: 65 + Math.random() * (FL_H - gap - 130), gap, w: 56, passed: false });
+        flPipes.forEach((p) => { p.x -= spd; if (!p.passed && p.x + p.w < flBird.x) { p.passed = true; score++; saveBest("flappy", score); playTone(740, 0.06); } });
+        flPipes = flPipes.filter((p) => p.x + p.w > -10);
+        if (flBird.y - flBird.r < 0 || flBird.y + flBird.r > FL_H || flPipes.some((p) => flBird.x + flBird.r > p.x && flBird.x - flBird.r < p.x + p.w && (flBird.y - flBird.r < p.top || flBird.y + flBird.r > p.top + p.gap))) {
+          playTone(180, 0.25, "sawtooth"); return endGame("GAME OVER", `通過数: <strong>${score}</strong>`);
+        }
+        setHud(score, "Pipes", String(score)); flDraw(); rafId = requestAnimationFrame(flLoop);
+      }
+      function flDraw() {
+        ctx.fillStyle = "#0b1120"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.save(); ctx.scale(canvas.width / FL_W, canvas.height / FL_H);
+        ctx.fillStyle = "#0ea5e9"; flPipes.forEach((p) => { ctx.fillRect(p.x, 0, p.w, p.top); ctx.fillRect(p.x, p.top + p.gap, p.w, FL_H - p.top - p.gap); });
+        ctx.fillStyle = "#fbbf24"; ctx.beginPath(); ctx.arc(flBird.x, flBird.y, flBird.r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      }
+
+      // 6. TIC-TAC-TOE
+      let tttBoard = [], tttTurn = "X", tttVsCpu = true, tttWins = 0;
+      const TTT_L = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+      const tttWin = (b) => { for (const [a,c,d] of TTT_L) if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a]; return b.every(Boolean) ? "DRAW" : null; };
+      function tttCpu() {
+        const e = tttBoard.map((v, i) => v ? -1 : i).filter((i) => i >= 0); if (!e.length) return;
+        for (const i of e) { const b = [...tttBoard]; b[i] = "O"; if (tttWin(b) === "O") return tttPlay(i); }
+        for (const i of e) { const b = [...tttBoard]; b[i] = "X"; if (tttWin(b) === "X") return tttPlay(i); }
+        return tttPlay(e.includes(4) ? 4 : e[Math.floor(Math.random() * e.length)]);
+      }
+      function tttPlay(i) {
+        if (state !== "PLAYING" || tttBoard[i]) return;
+        tttBoard[i] = tttTurn; playTone(tttTurn === "X" ? 520 : 420, 0.06, "triangle");
+        const w = tttWin(tttBoard); tttRender();
+        if (w) {
+          if (w === "X") { tttWins++; saveBest("ttt", tttWins); setHud(tttWins, "Result", "〇 WIN"); endGame("YOU WIN!", "〇の勝利！", "#34d399"); }
+          else if (w === "O") endGame(tttVsCpu ? "CPU WIN!" : "×の勝利！", "もう一度挑戦！", "#f43f5e", false);
+          else endGame("引き分け！", "いい勝負でした！", "#fbbf24", false);
           return;
         }
-
-        const eatFood = nx === food.x && ny === food.y;
-        const eatBonus = bonus !== null && nx === bonus.x && ny === bonus.y;
-        const checkLen = eatFood || eatBonus ? snake.length : snake.length - 1;
-
-        for (let i = 0; i < checkLen; i++) {
-          if (snake[i].x === nx && snake[i].y === ny) {
-            handleGameOver();
-            return;
-          }
-        }
-
-        snake.unshift({ x: nx, y: ny });
-
-        if (eatFood) {
-          score += 10;
-          playTone(520, 0.08, "triangle", 0.08);
-          food = spawnSnakeCell();
-          if (!bonus && Math.random() < 0.22) {
-            bonus = spawnSnakeCell();
-            bonusTimer = 45;
-          }
-        } else if (eatBonus) {
-          score += 30;
-          playTone(780, 0.14, "sine", 0.1);
-          bonus = null;
-          bonusTimer = 0;
-        } else {
-          snake.pop();
-        }
-
-        if (bonus) {
-          bonusTimer -= 1;
-          if (bonusTimer <= 0) bonus = null;
-        }
-
-        const cfg = SNAKE_DIFF[difficultySelect.value] || SNAKE_DIFF.normal;
-        snakeSpeedLv = 1 + Math.floor((cfg.baseMs - currentSnakeDelay()) / 15);
-
-        if (score > loadBest("snake")) saveBest("snake", score);
-        updateHud();
-        draw();
-        scheduleSnakeTick();
+        tttTurn = tttTurn === "X" ? "O" : "X"; setHud(tttWins, "Turn", tttTurn === "X" ? "〇" : "×");
+        if (tttVsCpu && tttTurn === "O") timerId = setTimeout(tttCpu, 300);
       }
+      function tttRender() {
+        domBoard.innerHTML = `<div class="sub-controls"><button id="tttMode" class="btn" type="button">${tttVsCpu ? "CPU対戦" : "2人対戦"}</button></div><div class="grid-ttt" id="tttG"></div>`;
+        $("tttMode").addEventListener("click", () => { tttVsCpu = !tttVsCpu; tttReset(); state = "PLAYING"; hideOverlay(); tttRender(); });
+        const g = $("tttG");
+        tttBoard.forEach((v, i) => {
+          const b = document.createElement("button"); b.type = "button"; b.className = "cell-ttt" + (v === "X" ? " x" : v === "O" ? " o" : "");
+          b.textContent = v === "X" ? "〇" : v === "O" ? "×" : ""; b.disabled = Boolean(v) || state !== "PLAYING";
+          b.addEventListener("click", () => tttPlay(i)); g.appendChild(b);
+        });
+      }
+      function tttReset() { tttBoard = Array(9).fill(""); tttTurn = "X"; tttWins = loadBest("ttt"); setHud(tttWins, "Turn", "〇"); tttRender(); }
 
-      // --- BREAKOUT ---
-      function buildBricks() {
-        brkBricks = [];
-        const rows = 5;
-        const cols = 8;
-        const padX = 24;
-        const padTop = 44;
-        const gap = 8;
-        const bw = (BRK_W - padX * 2 - gap * (cols - 1)) / cols;
-        const bh = 22;
-        for (let r = 0; r < rows; r++) {
-          for (let c = 0; c < cols; c++) {
-            brkBricks.push({
-              x: padX + c * (bw + gap),
-              y: padTop + r * (bh + gap),
-              w: bw,
-              h: bh,
-              alive: true,
-              color: BRICK_COLORS[r % BRICK_COLORS.length],
-              pts: (rows - r) * 10,
-            });
-          }
+      // 7. MEMORY
+      const MEM_I = ["🍎","🚀","🎮","⚡","🌙","🔥","💎","🎵"];
+      let memCards = [], memOpen = [], memMatched = 0, memMoves = 0, memLock = false;
+      function memReset() { memCards = [...MEM_I, ...MEM_I].sort(() => Math.random() - 0.5).map((icon) => ({ icon, open: false, matched: false })); memOpen = []; memMatched = 0; memMoves = 0; memLock = false; setHud(0, "Moves", "0"); memRender(); }
+      function memFlip(i) {
+        if (state !== "PLAYING" || memLock || memCards[i].open || memCards[i].matched) return;
+        memCards[i].open = true; memOpen.push(i); playTone(520, 0.05); memRender();
+        if (memOpen.length === 2) {
+          memMoves++; memLock = true; const [a, b] = memOpen;
+          if (memCards[a].icon === memCards[b].icon) {
+            memCards[a].matched = memCards[b].matched = true; memMatched += 2; score = Math.max(0, memMatched * 100 - memMoves * 10);
+            saveBest("memory", score); playTone(780, 0.12); memOpen = []; memLock = false; memRender();
+            if (memMatched === 16) endGame("CLEAR!", `${memMoves}手で達成！<br>スコア: <strong>${score}</strong>`, "#34d399");
+          } else timerId = setTimeout(() => { memCards[a].open = memCards[b].open = false; memOpen = []; memLock = false; memRender(); }, 600);
+          setHud(score, "Moves", String(memMoves));
         }
       }
-
-      function resetBreakoutBall() {
-        const cfg = BRK_DIFF[difficultySelect.value] || BRK_DIFF.normal;
-        const speed = cfg.speed + (brkStage - 1) * 0.45;
-        brkPaddle.w = cfg.paddleW;
-        brkPaddle.x = (BRK_W - brkPaddle.w) / 2;
-        const angle = (Math.random() * 0.5 + 0.25) * Math.PI * (Math.random() < 0.5 ? 1 : -1);
-        brkBall.x = BRK_W / 2;
-        brkBall.y = brkPaddle.y - 12;
-        brkBall.dx = Math.sin(angle) * speed * 0.7;
-        brkBall.dy = -Math.sqrt(Math.max(4, speed * speed - brkBall.dx * brkBall.dx));
+      function memRender() {
+        domBoard.innerHTML = `<div class="grid-mem" id="memG"></div>`; const g = $("memG");
+        memCards.forEach((c, i) => { const b = document.createElement("button"); b.type = "button"; b.className = "card-mem" + (c.open ? " open" : "") + (c.matched ? " matched" : ""); b.textContent = c.open || c.matched ? c.icon : "?"; b.addEventListener("click", () => memFlip(i)); g.appendChild(b); });
       }
 
-      function resetBreakout() {
-        score = 0;
-        brkLives = 3;
-        brkStage = 1;
-        buildBricks();
-        resetBreakoutBall();
-        updateHud();
+      // 8. MINESWEEPER
+      const MN_S = 8, MN_M = 10; let mnG = [], mnFlag = false, mnFirst = true, mnOpen = 0;
+      function mnReset() { mnG = Array.from({ length: 64 }, () => ({ m: false, o: false, f: false, n: 0 })); mnFlag = false; mnFirst = true; mnOpen = 0; setHud(0, "Flags", `0/${MN_M}`); mnRender(); }
+      function mnPlace(safe) {
+        let p = 0; while (p < MN_M) { const i = Math.floor(Math.random() * 64); if (i !== safe && !mnG[i].m) { mnG[i].m = true; p++; } }
+        for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { let n = 0; for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { const nr = r + dr, nc = c + dc; if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && mnG[nr * 8 + nc].m) n++; } mnG[r * 8 + c].n = n; }
+      }
+      function mnClick(i) {
+        if (state !== "PLAYING") return; const cell = mnG[i];
+        if (mnFlag) { if (!cell.o) { cell.f = !cell.f; mnRender(); } setHud(score, "Flags", `${mnG.filter((x) => x.f).length}/${MN_M}`); return; }
+        if (cell.o || cell.f) return; if (mnFirst) { mnPlace(i); mnFirst = false; }
+        if (cell.m) { mnG.forEach((x) => { if (x.m) x.o = true; }); mnRender(); playTone(160, 0.3, "sawtooth"); return endGame("BOOM!", `スコア: <strong>${score}</strong>`); }
+        const st = [i]; while (st.length) { const k = st.pop(), x = mnG[k]; if (x.o || x.f) continue; x.o = true; mnOpen++; if (x.n === 0) { const r = Math.floor(k / 8), c = k % 8; for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { const nr = r + dr, nc = c + dc; if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) st.push(nr * 8 + nc); } } }
+        score = mnOpen * 10; saveBest("mine", score); playTone(560, 0.05); setHud(score, "Flags", `${mnG.filter((x) => x.f).length}/${MN_M}`); mnRender();
+        if (mnOpen >= 64 - MN_M) { score += 200; saveBest("mine", score); endGame("CLEAR!", `地雷を全回避！<br>スコア: <strong>${score}</strong>`, "#34d399"); }
+      }
+      function mnRender() {
+        domBoard.innerHTML = `<div class="sub-controls"><button id="mnF" class="btn ${mnFlag ? "btn-active" : ""}" type="button">${mnFlag ? "🚩 旗モード: ON" : "🚩 旗モード: OFF"}</button></div><div class="grid-mine" id="mnGr"></div>`;
+        $("mnF").addEventListener("click", () => { mnFlag = !mnFlag; mnRender(); });
+        const g = $("mnGr"), nc = ["","#38bdf8","#34d399","#f43f5e","#a78bfa","#fbbf24","#2dd4bf","#f8fafc","#94a3b8"];
+        mnG.forEach((c, i) => { const b = document.createElement("button"); b.type = "button"; b.className = "cell-mine" + (c.o ? (c.m ? " open mine" : " open") : c.f ? " flag" : ""); b.textContent = c.o ? (c.m ? "💣" : c.n || "") : (c.f ? "🚩" : ""); if (c.o && c.n) b.style.color = nc[c.n]; b.addEventListener("click", () => mnClick(i)); g.appendChild(b); });
       }
 
-      function breakoutLoop() {
-        if (state !== "PLAYING" || activeGame !== "breakout") return;
-
-        const moveSpeed = 7.5;
-        if (brkKeys.left) brkPaddle.x -= moveSpeed;
-        if (brkKeys.right) brkPaddle.x += moveSpeed;
-        brkPaddle.x = Math.max(0, Math.min(BRK_W - brkPaddle.w, brkPaddle.x));
-
-        brkBall.x += brkBall.dx;
-        brkBall.y += brkBall.dy;
-
-        if (brkBall.x - brkBall.r <= 0) {
-          brkBall.x = brkBall.r;
-          brkBall.dx = Math.abs(brkBall.dx);
-          playTone(340, 0.05, "sine", 0.05);
-        } else if (brkBall.x + brkBall.r >= BRK_W) {
-          brkBall.x = BRK_W - brkBall.r;
-          brkBall.dx = -Math.abs(brkBall.dx);
-          playTone(340, 0.05, "sine", 0.05);
-        }
-
-        if (brkBall.y - brkBall.r <= 0) {
-          brkBall.y = brkBall.r;
-          brkBall.dy = Math.abs(brkBall.dy);
-          playTone(340, 0.05, "sine", 0.05);
-        }
-
-        // Paddle collision
-        if (
-          brkBall.dy > 0 &&
-          brkBall.y + brkBall.r >= brkPaddle.y &&
-          brkBall.y - brkBall.r <= brkPaddle.y + brkPaddle.h &&
-          brkBall.x + brkBall.r >= brkPaddle.x &&
-          brkBall.x - brkBall.r <= brkPaddle.x + brkPaddle.w
-        ) {
-          const hitPos = (brkBall.x - (brkPaddle.x + brkPaddle.w / 2)) / (brkPaddle.w / 2);
-          const clamped = Math.max(-0.92, Math.min(0.92, hitPos));
-          const speed = Math.hypot(brkBall.dx, brkBall.dy);
-          const angle = clamped * (Math.PI / 3);
-          brkBall.dx = speed * Math.sin(angle);
-          brkBall.dy = -speed * Math.cos(angle);
-          brkBall.y = brkPaddle.y - brkBall.r;
-          playTone(460, 0.07, "triangle", 0.08);
-        }
-
-        // Brick collision
-        for (const b of brkBricks) {
-          if (!b.alive) continue;
-          const closestX = Math.max(b.x, Math.min(brkBall.x, b.x + b.w));
-          const closestY = Math.max(b.y, Math.min(brkBall.y, b.y + b.h));
-          const distX = brkBall.x - closestX;
-          const distY = brkBall.y - closestY;
-          if (distX * distX + distY * distY <= brkBall.r * brkBall.r) {
-            b.alive = false;
-            score += b.pts;
-            playTone(620 + b.pts * 3, 0.08, "square", 0.05);
-            if (Math.abs(distX) > Math.abs(distY)) brkBall.dx *= -1;
-            else brkBall.dy *= -1;
-            if (score > loadBest("breakout")) saveBest("breakout", score);
-            break;
-          }
-        }
-
-        // Stage clear
-        if (brkBricks.every((b) => !b.alive)) {
-          brkStage += 1;
-          score += 100;
-          if (score > loadBest("breakout")) saveBest("breakout", score);
-          playTone(880, 0.18, "sine", 0.1);
-          buildBricks();
-          resetBreakoutBall();
-        }
-
-        // Bottom out
-        if (brkBall.y - brkBall.r > BRK_H) {
-          brkLives -= 1;
-          playTone(210, 0.2, "sawtooth", 0.08);
-          if (brkLives <= 0) {
-            updateHud();
-            draw();
-            handleGameOver();
-            return;
-          }
-          resetBreakoutBall();
-        }
-
-        updateHud();
-        draw();
-        rafId = requestAnimationFrame(breakoutLoop);
+      // 9. PONG
+      const PG_W = 600, PG_H = 500; let pgP = 205, pgC = 205, pgB = { x: 300, y: 250, dx: 4.5, dy: 3, r: 9 }, pgCs = 0;
+      function pgResetBall(dir = 1) { const s = ({ easy: 4.6, normal: 5.6, hard: 6.8 })[difficultySelect.value] || 5.6, a = Math.random() * 0.6 - 0.3; pgB = { x: 300, y: 250, dx: dir * s * Math.cos(a), dy: s * Math.sin(a), r: 9 }; }
+      function pgReset() { pgP = 205; pgC = 205; pgCs = 0; pgResetBall(1); setHud(0, "CPU", "0"); }
+      function pgLoop() {
+        if (state !== "PLAYING" || activeId !== "pong") return;
+        if (holdKeys.up) pgP -= 7; if (holdKeys.down) pgP += 7; pgP = Math.max(0, Math.min(PG_H - 86, pgP));
+        const cs = ({ easy: 3.1, normal: 4.1, hard: 5.2 })[difficultySelect.value] || 4.1;
+        pgC += pgC + 43 < pgB.y - 10 ? cs : pgC + 43 > pgB.y + 10 ? -cs : 0; pgC = Math.max(0, Math.min(PG_H - 86, pgC));
+        pgB.x += pgB.dx; pgB.y += pgB.dy; if (pgB.y < 9 || pgB.y > PG_H - 9) pgB.dy *= -1;
+        if (pgB.dx < 0 && pgB.x <= 34 && pgB.y >= pgP && pgB.y <= pgP + 86) { pgB.dx = Math.abs(pgB.dx) * 1.03; playTone(520, 0.05); }
+        if (pgB.dx > 0 && pgB.x >= PG_W - 34 && pgB.y >= pgC && pgB.y <= pgC + 86) { pgB.dx = -Math.abs(pgB.dx) * 1.02; playTone(440, 0.05); }
+        if (pgB.x < 0) { pgCs++; playTone(200, 0.16, "sawtooth"); pgResetBall(1); }
+        if (pgB.x > PG_W) { score++; saveBest("pong", score); playTone(760, 0.12); pgResetBall(-1); }
+        setHud(score, "CPU", String(pgCs)); pgDraw();
+        if (score >= 7) return endGame("YOU WIN!", `${score} - ${pgCs}`, "#34d399");
+        if (pgCs >= 7) return endGame("YOU LOSE", `${score} - ${pgCs}`, "#f43f5e", false);
+        rafId = requestAnimationFrame(pgLoop);
+      }
+      function pgDraw() {
+        ctx.fillStyle = "#090d16"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.save(); ctx.scale(canvas.width / PG_W, canvas.height / PG_H);
+        ctx.strokeStyle = "#1e293b"; ctx.setLineDash([8, 8]); ctx.beginPath(); ctx.moveTo(300, 0); ctx.lineTo(300, PG_H); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = "#38bdf8"; roundRect(ctx, 20, pgP, 14, 86, 6); ctx.fill();
+        ctx.fillStyle = "#f43f5e"; roundRect(ctx, PG_W - 34, pgC, 14, 86, 6); ctx.fill();
+        ctx.fillStyle = "#f8fafc"; ctx.beginPath(); ctx.arc(pgB.x, pgB.y, pgB.r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
       }
 
-      // --- SHARED CONTROL ---
-      function startGame() {
-        ensureAudio();
-        if (state === "GAMEOVER" || state === "READY") {
-          if (activeGame === "snake") resetSnake();
-          else resetBreakout();
-        }
-        state = "PLAYING";
-        difficultySelect.disabled = true;
-        hideOverlay();
-        updateHud();
-        draw();
-        if (activeGame === "snake") scheduleSnakeTick();
-        else {
-          stopLoops();
-          rafId = requestAnimationFrame(breakoutLoop);
+      // 10. WHACK-A-MOLE
+      let wkTime = 30, wkAct = -1, wkGold = false;
+      function wkRender() {
+        domBoard.innerHTML = `<div class="grid-whack" id="wkG"></div>`; const g = $("wkG");
+        for (let i = 0; i < 9; i++) {
+          const b = document.createElement("button"); b.type = "button"; b.className = "hole-whack" + (i === wkAct ? (wkGold ? " golden" : " up") : "");
+          b.textContent = i === wkAct ? (wkGold ? "👑" : "🐹") : "";
+          b.addEventListener("pointerdown", () => { if (state !== "PLAYING" || i !== wkAct) return; score += wkGold ? 30 : 10; saveBest("whack", score); playTone(wkGold ? 860 : 540, 0.06, "triangle"); wkAct = -1; setHud(score, "Time", `${wkTime}s`); wkRender(); });
+          g.appendChild(b);
         }
       }
+      function wkPop() { if (state !== "PLAYING" || activeId !== "whack") return; wkAct = Math.floor(Math.random() * 9); wkGold = Math.random() < 0.2; wkRender(); subTimerId = setTimeout(wkPop, ({ easy: 880, normal: 680, hard: 500 })[difficultySelect.value] || 680); }
+      function wkReset() { wkTime = 30; wkAct = -1; wkGold = false; setHud(0, "Time", "30s"); wkRender(); }
+      function wkStart() { wkPop(); timerId = setInterval(() => { wkTime--; setHud(score, "Time", `${wkTime}s`); if (wkTime <= 0) endGame("TIME UP!", `スコア: <strong>${score}</strong>`, "#fbbf24"); }, 1000); }
 
-      function togglePause() {
-        if (state === "PLAYING") {
-          state = "PAUSED";
-          stopLoops();
-          updateHud();
-          showOverlay("PAUSED", "スペースキーまたは Resume で再開します。", "#fbbf24", "Resume");
-        } else {
-          startGame();
-        }
+      // 11. SPACE INVADERS
+      const IV_W = 600, IV_H = 500; let ivShip = 280, ivBullets = [], ivAliens = [], ivDir = 1, ivCd = 0;
+      function ivSpawn() { ivAliens = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 8; c++) ivAliens.push({ x: 85 + c * 56, y: 50 + r * 40, alive: true }); }
+      function ivReset() { ivShip = 280; ivBullets = []; ivDir = 1; ivCd = 0; ivSpawn(); setHud(0, "Aliens", "32"); }
+      function ivShoot() { if (state === "PLAYING" && activeId === "invader" && ivCd <= 0) { ivBullets.push({ x: ivShip + 22, y: 444 }); ivCd = 14; playTone(680, 0.04, "square", 0.03); } }
+      function ivLoop() {
+        if (state !== "PLAYING" || activeId !== "invader") return;
+        if (holdKeys.left) ivShip -= 6.5; if (holdKeys.right) ivShip += 6.5; ivShip = Math.max(8, Math.min(IV_W - 52, ivShip));
+        if (ivCd > 0) ivCd--; else ivShoot(); // Auto fire for smooth iPad play
+        ivBullets.forEach((b) => b.y -= 9); ivBullets = ivBullets.filter((b) => b.y > -10);
+        let hitEdge = false; const spd = ({ easy: 1.0, normal: 1.45, hard: 2.0 })[difficultySelect.value] || 1.45;
+        ivAliens.forEach((a) => { if (!a.alive) return; a.x += ivDir * spd; if (a.x < 16 || a.x > IV_W - 44) hitEdge = true; });
+        if (hitEdge) { ivDir *= -1; ivAliens.forEach((a) => { if (a.alive) a.y += 18; }); }
+        ivBullets.forEach((b) => {
+          ivAliens.forEach((a) => {
+            if (a.alive && b.x > a.x && b.x < a.x + 30 && b.y > a.y && b.y < a.y + 22) {
+              a.alive = false; b.y = -50; score += 20; saveBest("invader", score); playTone(480, 0.06, "triangle");
+            }
+          });
+        });
+        const left = ivAliens.filter((a) => a.alive);
+        if (left.some((a) => a.y > 425)) return endGame("INVADED!", `スコア: <strong>${score}</strong>`);
+        if (!left.length) { score += 150; saveBest("invader", score); ivSpawn(); playTone(880, 0.16); }
+        setHud(score, "Aliens", String(left.length)); ivDraw(); rafId = requestAnimationFrame(ivLoop);
       }
-
-      function restartGame() {
-        stopLoops();
-        if (activeGame === "snake") resetSnake();
-        else resetBreakout();
-        state = "PLAYING";
-        difficultySelect.disabled = true;
-        hideOverlay();
-        updateHud();
-        draw();
-        if (activeGame === "snake") scheduleSnakeTick();
-        else rafId = requestAnimationFrame(breakoutLoop);
-      }
-
-      function handleGameOver() {
-        state = "GAMEOVER";
-        stopLoops();
-        difficultySelect.disabled = false;
-        playTone(170, 0.28, "sawtooth", 0.09);
-        addRankEntry(activeGame, score);
-        updateHud();
-        const best = loadBest(activeGame);
-        showOverlay(
-          "GAME OVER",
-          `スコア: <strong>${score}</strong>（ベスト: ${best}）`,
-          "#f43f5e",
-          "Play Again"
-        );
-      }
-
-      function switchGame(game) {
-        if (activeGame === game) return;
-        stopLoops();
-        activeGame = game;
-        state = "READY";
-        difficultySelect.disabled = false;
-        brkKeys.left = false;
-        brkKeys.right = false;
-
-        tabSnake.classList.toggle("active", game === "snake");
-        tabSnake.setAttribute("aria-selected", String(game === "snake"));
-        tabBreakout.classList.toggle("active", game === "breakout");
-        tabBreakout.setAttribute("aria-selected", String(game === "breakout"));
-
-        if (game === "snake") {
-          heroTitle.textContent = "NEON SNAKE";
-          heroSub.textContent = "インストール不要でブラウザからすぐ遊べるアーケードゲーム。友だちとスコアを競ってみましょう。";
-          ruleTitle1.textContent = "基本操作";
-          ruleDesc1.textContent = "PCでは矢印キーまたはWASD、スマホ・タブレットでは画面下の方向ボタンで操作します。スペースキーで開始・一時停止、Rキーで即リスタートできます。";
-          ruleTitle2.textContent = "スコアとアイテム";
-          ruleDesc2.textContent = "赤いオーブを取ると +10点。ときどき出現する金色のボーナスオーブを時間内に取ると +30点獲得できます。";
-          ruleTitle3.textContent = "レベルアップ";
-          ruleDesc3.textContent = "スコアが伸びるほどスネークの移動スピードが上がります。壁や自分の体にぶつからないよう慎重に操作しましょう。";
-          resetSnake();
-          showOverlay(
-            "NEON SNAKE",
-            "矢印キー / WASD または下のボタンで操作。<br />スペースキーで開始・一時停止できます。",
-            "#38bdf8",
-            "Play"
-          );
-        } else {
-          heroTitle.textContent = "NEON BREAKOUT";
-          heroSub.textContent = "画面をなぞるか左右キーでパドルを動かして、すべてのブロックを崩そう！";
-          ruleTitle1.textContent = "基本操作";
-          ruleDesc1.textContent = "PCでは左右矢印キー・A/Dキー・マウス移動、スマホやiPadではゲーム画面を指でなぞるか下の◀▶ボタンでパドルを操作します。";
-          ruleTitle2.textContent = "スコアとブロック";
-          ruleDesc2.textContent = "上段のブロックほど高得点（10〜50点）。パドルの端に当てるとボールの角度が大きく変化します。";
-          ruleTitle3.textContent = "ステージクリア";
-          ruleDesc3.textContent = "ブロックをすべて壊すと +100点ボーナスで次のステージへ進みます。ライフは3つです。";
-          resetBreakout();
-          showOverlay(
-            "NEON BREAKOUT",
-            "画面をドラッグ/スワイプ、または ◀ ▶ キーでパドル操作。<br />Playでスタート！",
-            "#38bdf8",
-            "Play"
-          );
-        }
-        renderRanks();
-        draw();
-      }
-
-      // --- DRAWING ---
-      function draw() {
-        if (activeGame === "snake") drawSnake();
-        else drawBreakout();
-      }
-
-      function drawSnake() {
-        const w = canvas.width;
-        const h = canvas.height;
-        const cw = w / SNAKE_GRID_W;
-        const ch = h / SNAKE_GRID_H;
-
-        ctx.fillStyle = "#0f172a";
-        ctx.fillRect(0, 0, w, h);
-
-        ctx.strokeStyle = "#1e293b";
-        ctx.lineWidth = 1;
-        for (let x = 1; x < SNAKE_GRID_W; x++) {
-          const px = Math.round(x * cw) + 0.5;
-          ctx.beginPath();
-          ctx.moveTo(px, 0);
-          ctx.lineTo(px, h);
-          ctx.stroke();
-        }
-        for (let y = 1; y < SNAKE_GRID_H; y++) {
-          const py = Math.round(y * ch) + 0.5;
-          ctx.beginPath();
-          ctx.moveTo(0, py);
-          ctx.lineTo(w, py);
-          ctx.stroke();
-        }
-
-        drawOrb(food.x, food.y, cw, ch, "#f43f5e", "rgba(244, 63, 94, 0.3)");
-        if (bonus) {
-          drawOrb(bonus.x, bonus.y, cw, ch, "#fbbf24", "rgba(251, 191, 36, 0.35)");
-        }
-
-        const total = snake.length;
-        for (let i = total - 1; i >= 0; i--) {
-          const seg = snake[i];
-          const pad = Math.max(1.5, cw * 0.08);
-          const x = seg.x * cw + pad;
-          const y = seg.y * ch + pad;
-          const sw = cw - pad * 2;
-          const sh = ch - pad * 2;
-
-          if (i === 0) ctx.fillStyle = "#38bdf8";
-          else if (i > total * 0.7) ctx.fillStyle = "#0369a1";
-          else ctx.fillStyle = "#0ea5e9";
-
-          roundRect(ctx, x, y, sw, sh, Math.min(6, sw * 0.25));
-          ctx.fill();
-
-          if (i === 0) drawEyes(x, y, sw, sh);
-        }
-      }
-
-      function drawBreakout() {
-        const w = canvas.width;
-        const h = canvas.height;
-        const sx = w / BRK_W;
-        const sy = h / BRK_H;
-
-        ctx.fillStyle = "#0f172a";
-        ctx.fillRect(0, 0, w, h);
-
-        ctx.save();
-        ctx.scale(sx, sy);
-
-        for (const b of brkBricks) {
-          if (!b.alive) continue;
-          ctx.fillStyle = b.color;
-          roundRect(ctx, b.x, b.y, b.w, b.h, 5);
-          ctx.fill();
-        }
-
-        // Paddle
-        ctx.fillStyle = "#38bdf8";
-        roundRect(ctx, brkPaddle.x, brkPaddle.y, brkPaddle.w, brkPaddle.h, 7);
-        ctx.fill();
-
-        // Ball glow + ball
-        ctx.fillStyle = "rgba(248, 250, 252, 0.25)";
-        ctx.beginPath();
-        ctx.arc(brkBall.x, brkBall.y, brkBall.r * 1.45, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = "#f8fafc";
-        ctx.beginPath();
-        ctx.arc(brkBall.x, brkBall.y, brkBall.r, 0, Math.PI * 2);
-        ctx.fill();
-
+      function ivDraw() {
+        ctx.fillStyle = "#090d16"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.save(); ctx.scale(canvas.width / IV_W, canvas.height / IV_H);
+        ctx.fillStyle = "#38bdf8"; roundRect(ctx, ivShip, 452, 44, 18, 6); ctx.fill();
+        ctx.fillStyle = "#fbbf24"; ivBullets.forEach((b) => ctx.fillRect(b.x - 2, b.y, 4, 12));
+        ctx.fillStyle = "#f43f5e"; ivAliens.forEach((a) => { if (a.alive) { roundRect(ctx, a.x, a.y, 30, 22, 5); ctx.fill(); } });
         ctx.restore();
       }
 
-      function drawOrb(gx, gy, cw, ch, color, glow) {
-        const cx = (gx + 0.5) * cw;
-        const cy = (gy + 0.5) * ch;
-        const r = Math.min(cw, ch) * 0.34;
-        ctx.fillStyle = glow;
-        ctx.beginPath();
-        ctx.arc(cx, cy, r * 1.35, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = color;
-        ctx.beginPath();
-        ctx.arc(cx, cy, r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      function drawEyes(x, y, sw, sh) {
-        const cx = x + sw / 2;
-        const cy = y + sh / 2;
-        const er = Math.max(1.5, sw * 0.1);
-        const f = sw * 0.22;
-        const s = sh * 0.22;
-        const eyes =
-          direction.x !== 0
-            ? [
-                { ex: cx + direction.x * f, ey: cy - s },
-                { ex: cx + direction.x * f, ey: cy + s },
-              ]
-            : [
-                { ex: cx - s, ey: cy + direction.y * f },
-                { ex: cx + s, ey: cy + direction.y * f },
-              ];
-        ctx.fillStyle = "#070b14";
-        for (const e of eyes) {
-          ctx.beginPath();
-          ctx.arc(e.ex, e.ey, er, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-
-      function roundRect(c, x, y, w, h, r) {
-        c.beginPath();
-        c.moveTo(x + r, y);
-        c.arcTo(x + w, y, x + w, y + h, r);
-        c.arcTo(x + w, y + h, x, y + h, r);
-        c.arcTo(x, y + h, x, y, r);
-        c.arcTo(x, y, x + w, y, r);
-        c.closePath();
-      }
-
-      function setSnakeDirection(dx, dy) {
-        if (state === "READY") {
-          if (!(dx === -direction.x && dy === -direction.y)) {
-            nextDirection = { x: dx, y: dy };
-          }
-          startGame();
-          return;
-        }
+      // 12. JANKEN
+      let jkStreak = 0, jkMsg = "手を選んで勝負！", jkLast = "❓ vs ❓";
+      function jkReset() { jkStreak = 0; jkMsg = "手を選んで勝負！"; jkLast = "❓ vs ❓"; setHud(0, "Streak", "0"); jkRender(); }
+      function jkPlay(p) {
         if (state !== "PLAYING") return;
-        if (dx + direction.x === 0 && dy + direction.y === 0) return;
-        nextDirection = { x: dx, y: dy };
+        const icons = ["✊", "✌️", "✋"], cpu = Math.floor(Math.random() * 3);
+        jkLast = `${icons[p]} vs ${icons[cpu]}`;
+        if (p === cpu) { jkMsg = "あいこ！もう一回！"; playTone(420, 0.08); }
+        else if ((p === 0 && cpu === 1) || (p === 1 && cpu === 2) || (p === 2 && cpu === 0)) { jkStreak++; score = jkStreak * 10; saveBest("janken", score); jkMsg = `勝ち！ ${jkStreak}連勝！`; playTone(760, 0.12); }
+        else { playTone(200, 0.2, "sawtooth"); const s = score; jkStreak = 0; jkMsg = "負け！連勝ストップ"; addRank("janken", s); }
+        setHud(score, "Streak", String(jkStreak)); jkRender();
+      }
+      function jkRender() {
+        domBoard.innerHTML = `<div class="big-emoji">${jkLast}</div><div style="font-weight:800;font-size:1.1rem">${jkMsg}</div><div class="choice-row"><button class="choice-btn" id="jk0" type="button">✊ グー</button><button class="choice-btn" id="jk1" type="button">✌️ チョキ</button><button class="choice-btn" id="jk2" type="button">✋ パー</button></div>`;
+        [0,1,2].forEach((i) => $(`jk${i}`).addEventListener("click", () => jkPlay(i)));
       }
 
-      // Pointer drag for Breakout paddle
-      function movePaddleToClientX(clientX) {
-        if (activeGame !== "breakout" || state !== "PLAYING") return;
-        const rect = canvas.getBoundingClientRect();
-        const ratio = (clientX - rect.left) / rect.width;
-        const targetX = ratio * BRK_W - brkPaddle.w / 2;
-        brkPaddle.x = Math.max(0, Math.min(BRK_W - brkPaddle.w, targetX));
+      // 13. NUMBER GUESS
+      let gsTarget = 50, gsTries = 0, gsHint = "1〜100の数字を予想しよう！";
+      function gsReset() { gsTarget = 1 + Math.floor(Math.random() * 100); gsTries = 0; gsHint = "1〜100の数字を予想しよう！"; setHud(0, "Tries", "0"); gsRender(); }
+      function gsSubmit() {
+        const val = parseInt($("gsInp").value, 10); if (!val || val < 1 || val > 100) return;
+        gsTries++; playTone(480, 0.06);
+        if (val === gsTarget) { score = Math.max(10, 120 - gsTries * 10); saveBest("guess", score); endGame("正解！", `${gsTries}回で当てました！<br>スコア: <strong>${score}</strong>`, "#34d399"); return; }
+        gsHint = val < gsTarget ? `${val} より大きいです ↑` : `${val} より小さいです ↓`;
+        setHud(score, "Tries", String(gsTries)); gsRender();
+      }
+      function gsRender() {
+        domBoard.innerHTML = `<div class="big-emoji">🎯</div><div style="font-weight:800;font-size:1.08rem">${gsHint}</div><div class="choice-row"><input id="gsInp" type="number" min="1" max="100" placeholder="1〜100" style="width:120px;text-align:center;font-size:1.1rem" /><button id="gsBtn" class="btn btn-primary" type="button">判定</button></div>`;
+        $("gsBtn").addEventListener("click", gsSubmit);
+        $("gsInp").addEventListener("keydown", (e) => { if (e.key === "Enter") gsSubmit(); });
       }
 
-      canvas.addEventListener("pointermove", (e) => {
-        if (e.pointerType === "mouse" || e.buttons > 0) {
-          movePaddleToClientX(e.clientX);
-        }
-      });
+      // 14. REACTION TEST
+      let rxPhase = "wait", rxStart = 0;
+      function rxReset() { rxPhase = "wait"; setHud(0, "Speed", "- ms"); rxRender("赤が緑になったらタップ！", "#7f1d1d", "待機中..."); }
+      function rxBegin() {
+        rxPhase = "wait"; rxRender("まだ待って...", "#7f1d1d", "緑になるのを待機中");
+        timerId = setTimeout(() => { if (state !== "PLAYING" || activeId !== "reaction") return; rxPhase = "go"; rxStart = performance.now(); rxRender("今だ！タップ！", "#065f46", "NOW!"); playTone(880, 0.08); }, 1200 + Math.random() * 2500);
+      }
+      function rxTap() {
+        if (state !== "PLAYING") return;
+        if (rxPhase === "wait") { clearTimeout(timerId); rxPhase = "done"; rxRender("フライング！", "#78350f", "もう一度タップで再挑戦"); playTone(180, 0.2, "sawtooth"); }
+        else if (rxPhase === "go") {
+          const ms = Math.round(performance.now() - rxStart); score = Math.max(10, 1000 - ms);
+          saveBest("reaction", score); addRank("reaction", score); setHud(score, "Speed", `${ms} ms`);
+          rxPhase = "done"; rxRender(`${ms} ms!`, "#0369a1", "タップでもう一度挑戦"); playTone(760, 0.12);
+        } else rxBegin();
+      }
+      function rxRender(txt, bg, sub) {
+        domBoard.innerHTML = `<div class="react-box" id="rxBox" style="background:${bg}"><div>${txt}</div><div style="font-size:0.9rem;font-weight:600;opacity:0.85">${sub}</div></div>`;
+        $("rxBox").addEventListener("pointerdown", rxTap);
+      }
 
-      canvas.addEventListener("pointerdown", (e) => {
-        movePaddleToClientX(e.clientX);
-      });
+      // 15. CLICKER
+      let ckCount = 0, ckTime = 10;
+      function ckReset() { ckCount = 0; ckTime = 10; setHud(0, "Time", "10.0s"); ckRender(); }
+      function ckStart() {
+        timerId = setInterval(() => {
+          ckTime = Math.max(0, ckTime - 0.1); setHud(ckCount, "Time", `${ckTime.toFixed(1)}s`);
+          if (ckTime <= 0) { playTone(660, 0.2); endGame("TIME UP!", `10秒で <strong>${ckCount}回</strong> タップ！`, "#fbbf24"); }
+        }, 100);
+      }
+      function ckRender() {
+        domBoard.innerHTML = `<button class="tap-circle" id="ckBtn" type="button">TAP!<br><span style="font-size:2rem">${ckCount}</span></button>`;
+        $("ckBtn").addEventListener("pointerdown", () => { if (state !== "PLAYING") return; ckCount++; score = ckCount; saveBest("clicker", score); playTone(400 + Math.min(400, ckCount * 6), 0.03); setHud(score, "Time", `${ckTime.toFixed(1)}s`); $("ckBtn").innerHTML = `TAP!<br><span style="font-size:2rem">${ckCount}</span>`; });
+      }
 
-      document.addEventListener("keydown", (e) => {
-        if (document.activeElement === playerNameInput) return;
-        const key = e.key;
-        if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(key)) {
-          e.preventDefault();
+      // 16. SIMON
+      const SM_COLS = ["#ef4444", "#3b82f6", "#10b981", "#f59e0b"];
+      const SM_FREQ = [261.6, 329.6, 392.0, 523.3];
+      let smSeq = [], smIdx = 0, smLock = true, smTapTimer = null;
+      function smClearTap() { if (smTapTimer !== null) { clearTimeout(smTapTimer); smTapTimer = null; } }
+      function smSetStatus(text) { const el = $("smStatus"); if (el) el.textContent = text; }
+      function smSetLit(idx) {
+        const g = $("smG"); if (!g) return;
+        g.querySelectorAll(".simon-pad").forEach((el, k) => el.classList.toggle("lit", k === idx));
+      }
+      function smBuildBoard() {
+        domBoard.innerHTML = `<div id="smStatus" style="font-weight:700;font-size:0.9rem;color:#cbd5e1">覚えてください...</div><div class="grid-simon" id="smG"></div>`;
+        const g = $("smG");
+        SM_COLS.forEach((col, i) => {
+          const b = document.createElement("button");
+          b.type = "button"; b.className = "simon-pad";
+          b.style.background = col; b.style.color = col;
+          b.addEventListener("pointerdown", (e) => { e.preventDefault(); smPress(i); });
+          g.appendChild(b);
+        });
+      }
+      function smFlash() {
+        smClearTap(); smLock = true; smIdx = 0;
+        if (!$("smG")) smBuildBoard();
+        smSetStatus("覚えてください...");
+        smSetLit(-1);
+        let step = 0;
+        const playNext = () => {
+          if (state !== "PLAYING" || activeId !== "simon") return;
+          if (step >= smSeq.length) { smLock = false; smSetLit(-1); smSetStatus("同じ順番でタップ！"); return; }
+          const k = smSeq[step++];
+          smSetLit(k); playTone(SM_FREQ[k], 0.22);
+          subTimerId = setTimeout(() => {
+            if (state !== "PLAYING" || activeId !== "simon") return;
+            smSetLit(-1);
+            timerId = setTimeout(playNext, 220);
+          }, 420);
+        };
+        timerId = setTimeout(playNext, 400);
+      }
+      function smPress(i) {
+        if (state !== "PLAYING" || smLock) return;
+        smClearTap();
+        smSetLit(i); playTone(SM_FREQ[i], 0.14);
+        smTapTimer = setTimeout(() => { smSetLit(-1); smTapTimer = null; }, 180);
+        if (i !== smSeq[smIdx]) {
+          smLock = true;
+          playTone(160, 0.3, "sawtooth");
+          return endGame("MISS!", `連続記録: <strong>${score}</strong>`);
         }
-        if (activeGame === "snake") {
-          if (key === "ArrowUp" || key === "w" || key === "W") setSnakeDirection(0, -1);
-          else if (key === "ArrowDown" || key === "s" || key === "S") setSnakeDirection(0, 1);
-          else if (key === "ArrowLeft" || key === "a" || key === "A") setSnakeDirection(-1, 0);
-          else if (key === "ArrowRight" || key === "d" || key === "D") setSnakeDirection(1, 0);
-        } else {
-          if (key === "ArrowLeft" || key === "a" || key === "A") brkKeys.left = true;
-          else if (key === "ArrowRight" || key === "d" || key === "D") brkKeys.right = true;
+        smIdx++;
+        if (smIdx >= smSeq.length) {
+          smLock = true;
+          score = smSeq.length; saveBest("simon", score);
+          setHud(score, "Length", String(smSeq.length + 1));
+          smSeq.push(Math.floor(Math.random() * 4));
+          smSetStatus("正解！次を覚えてね...");
+          timerId = setTimeout(smFlash, 650);
         }
-        if (key === " " || key === "p" || key === "P") togglePause();
-        else if (key === "r" || key === "R") restartGame();
-      });
+      }
+      function smReset() {
+        smClearTap();
+        smSeq = [Math.floor(Math.random() * 4)]; smIdx = 0; smLock = true;
+        setHud(0, "Length", "1"); smBuildBoard();
+      }
 
-      document.addEventListener("keyup", (e) => {
-        const key = e.key;
-        if (key === "ArrowLeft" || key === "a" || key === "A") brkKeys.left = false;
-        else if (key === "ArrowRight" || key === "d" || key === "D") brkKeys.right = false;
+      // 17. MATH RUSH
+      let mtTime = 30, mtAns = 0, mtQ = "", mtOpts = [];
+      function mtNew() {
+        const op = ["+", "-", "×"][Math.floor(Math.random() * 3)];
+        const a = op === "×" ? 2 + Math.floor(Math.random() * 9) : 5 + Math.floor(Math.random() * 25);
+        const b = op === "×" ? 2 + Math.floor(Math.random() * 9) : 1 + Math.floor(Math.random() * 20);
+        mtAns = op === "+" ? a + b : op === "-" ? a - b : a * b; mtQ = `${a} ${op} ${b} = ?`;
+        const s = new Set([mtAns]); while (s.size < 4) s.add(mtAns + Math.floor(Math.random() * 11) - 5);
+        mtOpts = [...s].sort(() => Math.random() - 0.5); mtRender();
+      }
+      function mtRender() {
+        domBoard.innerHTML = `<div class="quiz-prompt">${mtQ}</div><div class="choice-row" id="mtR"></div>`;
+        const r = $("mtR"); mtOpts.forEach((v) => { const b = document.createElement("button"); b.className = "choice-btn"; b.type = "button"; b.textContent = String(v); b.addEventListener("click", () => { if (state !== "PLAYING") return; if (v === mtAns) { score += 10; saveBest("math", score); playTone(720, 0.08); } else playTone(200, 0.14, "sawtooth"); setHud(score, "Time", `${mtTime}s`); mtNew(); }); r.appendChild(b); });
+      }
+      function mtReset() { mtTime = 30; mtNew(); setHud(0, "Time", "30s"); }
+      function mtStart() { timerId = setInterval(() => { mtTime--; setHud(score, "Time", `${mtTime}s`); if (mtTime <= 0) endGame("TIME UP!", `スコア: <strong>${score}</strong>`, "#fbbf24"); }, 1000); }
+
+      // 18. COLOR TRICK
+      const CL_DATA = [{ n: "あか", c: "#f43f5e" }, { n: "あお", c: "#38bdf8" }, { n: "みどり", c: "#34d399" }, { n: "きいろ", c: "#fbbf24" }];
+      let clTime = 30, clTarget = 0, clWord = "";
+      function clNew() { clWord = CL_DATA[Math.floor(Math.random() * 4)].n; clTarget = Math.floor(Math.random() * 4); clRender(); }
+      function clRender() {
+        domBoard.innerHTML = `<div style="font-size:0.84rem;color:#94a3b8">文字の「色」をタップ！</div><div class="quiz-prompt" style="color:${CL_DATA[clTarget].c}">${clWord}</div><div class="choice-row" id="clR"></div>`;
+        const r = $("clR"); CL_DATA.forEach((d, i) => { const b = document.createElement("button"); b.className = "choice-btn"; b.type = "button"; b.textContent = d.n; b.addEventListener("click", () => { if (state !== "PLAYING") return; if (i === clTarget) { score += 10; saveBest("color", score); playTone(740, 0.08); } else playTone(200, 0.14, "sawtooth"); setHud(score, "Time", `${clTime}s`); clNew(); }); r.appendChild(b); });
+      }
+      function clReset() { clTime = 30; clNew(); setHud(0, "Time", "30s"); }
+      function clStart() { timerId = setInterval(() => { clTime--; setHud(score, "Time", `${clTime}s`); if (clTime <= 0) endGame("TIME UP!", `スコア: <strong>${score}</strong>`, "#fbbf24"); }, 1000); }
+
+      // 19. COIN CATCH
+      const CT_W = 600, CT_H = 500; let ctX = 260, ctItems = [], ctLives = 3, ctF = 0;
+      function ctReset() { ctX = 260; ctItems = []; ctLives = 3; ctF = 0; setHud(0, "Lives", "♥3"); }
+      function ctLoop() {
+        if (state !== "PLAYING" || activeId !== "catch") return;
+        if (holdKeys.left) ctX -= 8; if (holdKeys.right) ctX += 8; ctX = Math.max(8, Math.min(CT_W - 88, ctX));
+        ctF++; const rate = ({ easy: 44, normal: 34, hard: 25 })[difficultySelect.value] || 34;
+        if (ctF % rate === 0) ctItems.push({ x: 24 + Math.random() * (CT_W - 48), y: -15, bomb: Math.random() < 0.28, spd: 3.4 + Math.random() * 2.2 });
+        ctItems.forEach((it) => {
+          it.y += it.spd;
+          if (it.y >= 435 && it.y <= 475 && it.x >= ctX && it.x <= ctX + 80) {
+            it.y = 999;
+            if (it.bomb) { ctLives--; playTone(180, 0.2, "sawtooth"); }
+            else { score += 10; saveBest("catch", score); playTone(760, 0.06); }
+          }
+        });
+        ctItems = ctItems.filter((it) => it.y < CT_H + 20);
+        setHud(score, "Lives", `♥${ctLives}`); ctDraw();
+        if (ctLives <= 0) return endGame("GAME OVER", `集めたスコア: <strong>${score}</strong>`);
+        rafId = requestAnimationFrame(ctLoop);
+      }
+      function ctDraw() {
+        ctx.fillStyle = "#0b1120"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.save(); ctx.scale(canvas.width / CT_W, canvas.height / CT_H);
+        ctx.fillStyle = "#38bdf8"; roundRect(ctx, ctX, 446, 80, 22, 8); ctx.fill();
+        ctItems.forEach((it) => { ctx.fillStyle = it.bomb ? "#f43f5e" : "#fbbf24"; ctx.beginPath(); ctx.arc(it.x, it.y, 13, 0, Math.PI * 2); ctx.fill(); });
+        ctx.restore();
+      }
+
+      // 20. SLOT
+      const SL_SYM = ["🍒", "🍋", "🔔", "💎", "7️⃣"];
+      let slCoins = 100, slReels = ["🍒", "💎", "7️⃣"], slMsg = "1回 10コインで SPIN!";
+      function slReset() { slCoins = 100; slReels = ["🍒", "💎", "7️⃣"]; slMsg = "1回 10コインで SPIN!"; setHud(slCoins, "Coins", "100"); slRender(); }
+      function slSpin() {
+        if (state !== "PLAYING" || slCoins < 10) return;
+        slCoins -= 10; slReels = [0,1,2].map(() => SL_SYM[Math.floor(Math.random() * SL_SYM.length)]);
+        if (slReels[0] === slReels[1] && slReels[1] === slReels[2]) { slCoins += 150; slMsg = "🎉 大当たり！ +150コイン！"; playTone(880, 0.25); }
+        else if (slReels[0] === slReels[1] || slReels[1] === slReels[2] || slReels[0] === slReels[2]) { slCoins += 25; slMsg = "✨ ペア！ +25コイン"; playTone(620, 0.12); }
+        else { slMsg = "ハズレ！もう一回！"; playTone(260, 0.08); }
+        score = slCoins; saveBest("slot", score); setHud(score, "Coins", String(slCoins)); slRender();
+        if (slCoins < 10) endGame("コイン切れ！", "Restartでまた100コインから！", "#f43f5e");
+      }
+      function slRender() {
+        domBoard.innerHTML = `<div class="slot-reels">${slReels.map((s) => `<div class="slot-reel">${s}</div>`).join("")}</div><div style="font-weight:800">${slMsg}</div><button id="slBtn" class="btn btn-primary" style="padding:11px 28px;font-size:1rem" type="button">SPIN (-10)</button>`;
+        $("slBtn").addEventListener("click", slSpin);
+      }
+
+      // CONTROLLER
+      function drawCanvasGame() {
+        if (activeId === "snake") snDraw(); else if (activeId === "breakout") bkDraw();
+        else if (activeId === "tetris") ttDraw(); else if (activeId === "flappy") flDraw();
+        else if (activeId === "pong") pgDraw(); else if (activeId === "invader") ivDraw();
+        else if (activeId === "catch") ctDraw();
+      }
+      function resetCurrent() {
+        score = 0;
+        const map = { snake: snReset, breakout: bkReset, tetris: ttReset, g2048: g2Reset, flappy: flReset, ttt: tttReset, memory: memReset, mine: mnReset, pong: pgReset, whack: wkReset, invader: ivReset, janken: jkReset, guess: gsReset, reaction: rxReset, clicker: ckReset, simon: smReset, math: mtReset, color: clReset, catch: ctReset, slot: slReset };
+        if (map[activeId]) map[activeId]();
+      }
+      function startLoop() {
+        stopLoops();
+        if (activeId === "snake") snTick();
+        else if (activeId === "breakout") rafId = requestAnimationFrame(bkLoop);
+        else if (activeId === "tetris") ttTick();
+        else if (activeId === "flappy") rafId = requestAnimationFrame(flLoop);
+        else if (activeId === "pong") rafId = requestAnimationFrame(pgLoop);
+        else if (activeId === "whack") wkStart();
+        else if (activeId === "invader") rafId = requestAnimationFrame(ivLoop);
+        else if (activeId === "reaction") rxBegin();
+        else if (activeId === "clicker") ckStart();
+        else if (activeId === "simon") smFlash();
+        else if (activeId === "math") mtStart();
+        else if (activeId === "color") clStart();
+        else if (activeId === "catch") rafId = requestAnimationFrame(ctLoop);
+      }
+      function startGame() {
+        if (state === "READY" || state === "GAMEOVER") resetCurrent();
+        state = "PLAYING"; difficultySelect.disabled = true; hideOverlay();
+        if (activeId === "ttt") tttRender(); drawCanvasGame(); startLoop();
+      }
+      function restartGame() { stopLoops(); resetCurrent(); state = "PLAYING"; difficultySelect.disabled = true; hideOverlay(); if (activeId === "ttt") tttRender(); drawCanvasGame(); startLoop(); }
+      function togglePause() {
+        if (state === "PLAYING") { state = "PAUSED"; stopLoops(); pauseBtn.textContent = "Resume"; showOverlay("PAUSED", "Resumeまたはスペースで再開", "#fbbf24", "Resume"); }
+        else startGame();
+      }
+      function switchGame(id) {
+        stopLoops(); holdKeys = { left: false, right: false, up: false, down: false };
+        activeId = id; state = "READY"; difficultySelect.disabled = false;
+        const meta = getMeta(id);
+        document.querySelectorAll(".game-tab").forEach((b) => b.classList.toggle("active", b.dataset.game === id));
+        heroTitle.textContent = meta.title; heroSub.textContent = meta.sub;
+        ruleGameName.textContent = meta.label; ruleText.textContent = meta.rule;
+        canvas.style.display = meta.type === "canvas" ? "block" : "none";
+        domBoard.classList.toggle("active", meta.type === "dom");
+        dpadEl.style.display = meta.dpad ? "grid" : "none";
+        if (meta.action) { actionBtn.textContent = meta.action; actionBtn.classList.remove("hidden"); } else actionBtn.classList.add("hidden");
+        dpadWrap.classList.toggle("hidden", !meta.dpad && !meta.action);
+        resetCurrent(); renderRanks(); showOverlay(meta.title, meta.sub, "#38bdf8", "Play");
+        if (meta.type === "canvas") resizeCanvas();
+      }
+
+      // Pointer & Swipe
+      let swStart = null;
+      boardWrap.addEventListener("pointerdown", (e) => {
+        if (activeId === "flappy" && state === "PLAYING") flJump();
+        if (activeId === "g2048") swStart = { x: e.clientX, y: e.clientY };
+        mvPtr(e.clientX, e.clientY);
       });
+      boardWrap.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse" || e.buttons > 0) mvPtr(e.clientX, e.clientY); });
+      boardWrap.addEventListener("pointerup", (e) => {
+        if (activeId === "g2048" && swStart && state === "PLAYING") {
+          const dx = e.clientX - swStart.x, dy = e.clientY - swStart.y;
+          if (Math.max(Math.abs(dx), Math.abs(dy)) > 26) Math.abs(dx) > Math.abs(dy) ? g2Move(dx > 0 ? 1 : -1, 0) : g2Move(0, dy > 0 ? 1 : -1);
+        }
+        swStart = null;
+      });
+      function mvPtr(cx, cy) {
+        if (state !== "PLAYING") return; const r = canvas.getBoundingClientRect();
+        if (activeId === "breakout") bkPad.x = Math.max(0, Math.min(BK_W - bkPad.w, ((cx - r.left) / r.width) * BK_W - bkPad.w / 2));
+        else if (activeId === "pong") pgP = Math.max(0, Math.min(PG_H - 86, ((cy - r.top) / r.height) * PG_H - 43));
+        else if (activeId === "invader") ivShip = Math.max(8, Math.min(IV_W - 52, ((cx - r.left) / r.width) * IV_W - 22));
+        else if (activeId === "catch") ctX = Math.max(8, Math.min(CT_W - 88, ((cx - r.left) / r.width) * CT_W - 40));
+      }
 
       document.querySelectorAll(".dpad-btn").forEach((btn) => {
         const [dx, dy] = btn.dataset.dir.split(",").map(Number);
         btn.addEventListener("pointerdown", () => {
-          if (activeGame === "snake") {
-            setSnakeDirection(dx, dy);
-          } else if (state === "PLAYING") {
-            if (dx < 0) brkKeys.left = true;
-            if (dx > 0) brkKeys.right = true;
-          }
+          if (activeId === "snake") { if (state === "READY") startGame(); if (state === "PLAYING" && !(dx + snDir.x === 0 && dy + snDir.y === 0)) snNext = { x: dx, y: dy }; }
+          else if (activeId === "tetris") dy < 0 ? ttRotate() : ttMove(dx, dy);
+          else if (activeId === "g2048") g2Move(dx, dy);
+          else { if (dx < 0) holdKeys.left = true; if (dx > 0) holdKeys.right = true; if (dy < 0) holdKeys.up = true; if (dy > 0) holdKeys.down = true; }
         });
-        btn.addEventListener("pointerup", () => {
-          if (dx < 0) brkKeys.left = false;
-          if (dx > 0) brkKeys.right = false;
-        });
-        btn.addEventListener("pointerleave", () => {
-          if (dx < 0) brkKeys.left = false;
-          if (dx > 0) brkKeys.right = false;
-        });
+        const rel = () => { holdKeys = { left: false, right: false, up: false, down: false }; };
+        btn.addEventListener("pointerup", rel); btn.addEventListener("pointerleave", rel);
+      });
+      actionBtn.addEventListener("pointerdown", () => { if (activeId === "tetris") ttRotate(); else if (activeId === "flappy") flJump(); else if (activeId === "invader") ivShoot(); });
+
+      document.addEventListener("keydown", (e) => {
+        if (document.activeElement === playerNameInput || document.activeElement.tagName === "INPUT") return;
+        const k = e.key;
+        if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(k)) e.preventDefault();
+        if (activeId === "snake") {
+          if ((k === "ArrowUp" || k === "w") && snDir.y !== 1) snNext = { x: 0, y: -1 };
+          else if ((k === "ArrowDown" || k === "s") && snDir.y !== -1) snNext = { x: 0, y: 1 };
+          else if ((k === "ArrowLeft" || k === "a") && snDir.x !== 1) snNext = { x: -1, y: 0 };
+          else if ((k === "ArrowRight" || k === "d") && snDir.x !== -1) snNext = { x: 1, y: 0 };
+        } else if (activeId === "tetris") {
+          if (k === "ArrowLeft" || k === "a") ttMove(-1, 0); else if (k === "ArrowRight" || k === "d") ttMove(1, 0);
+          else if (k === "ArrowDown" || k === "s") ttMove(0, 1); else if (k === "ArrowUp" || k === "w" || k === " ") { ttRotate(); return; }
+        } else if (activeId === "g2048") {
+          if (k === "ArrowLeft" || k === "a") g2Move(-1, 0); else if (k === "ArrowRight" || k === "d") g2Move(1, 0);
+          else if (k === "ArrowUp" || k === "w") g2Move(0, -1); else if (k === "ArrowDown" || k === "s") g2Move(0, 1);
+        } else if (activeId === "flappy" && k === " ") { state === "PLAYING" ? flJump() : startGame(); return; }
+        else {
+          if (k === "ArrowLeft" || k === "a") holdKeys.left = true; if (k === "ArrowRight" || k === "d") holdKeys.right = true;
+          if (k === "ArrowUp" || k === "w") holdKeys.up = true; if (k === "ArrowDown" || k === "s") holdKeys.down = true;
+        }
+        if (k === " " || k === "p") togglePause(); else if (k === "r") restartGame();
+      });
+      document.addEventListener("keyup", (e) => {
+        const k = e.key;
+        if (k === "ArrowLeft" || k === "a") holdKeys.left = false; if (k === "ArrowRight" || k === "d") holdKeys.right = false;
+        if (k === "ArrowUp" || k === "w") holdKeys.up = false; if (k === "ArrowDown" || k === "s") holdKeys.down = false;
       });
 
-      tabSnake.addEventListener("click", () => switchGame("snake"));
-      tabBreakout.addEventListener("click", () => switchGame("breakout"));
       startBtn.addEventListener("click", startGame);
       pauseBtn.addEventListener("click", togglePause);
       restartBtn.addEventListener("click", restartGame);
-
-      muteBtn.addEventListener("click", () => {
-        muted = !muted;
-        muteBtn.textContent = muted ? "Sound: OFF" : "Sound: ON";
-      });
-
-      difficultySelect.addEventListener("change", () => {
-        if (state === "READY" || state === "GAMEOVER") {
-          if (activeGame === "snake") resetSnake();
-          else resetBreakout();
-          draw();
-        }
-      });
-
-      clearRankBtn.addEventListener("click", () => {
-        saveRanks(activeGame, []);
-        saveBest(activeGame, 0);
-        renderRanks();
-        updateHud();
-        showToast("ランキングをリセットしました");
-      });
-
+      muteBtn.addEventListener("click", () => { muted = !muted; muteBtn.textContent = muted ? "Sound: OFF" : "Sound: ON"; });
+      difficultySelect.addEventListener("change", () => { if (state === "READY" || state === "GAMEOVER") { resetCurrent(); drawCanvasGame(); } });
+      clearRankBtn.addEventListener("click", () => { try { localStorage.removeItem(RANK_KEY + activeId); localStorage.removeItem(BEST_KEY + activeId); } catch {} renderRanks(); bestVal.textContent = "0"; showToast("ランキングをリセットしました"); });
       shareBtn.addEventListener("click", () => {
         const url = window.location.href;
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(url).then(
-            () => showToast("URLをコピーしました"),
-            () => fallbackCopy(url)
-          );
-        } else {
-          fallbackCopy(url);
-        }
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(() => showToast("URLをコピーしました"), () => fallbackCopy(url));
+        else fallbackCopy(url);
       });
-
-      function fallbackCopy(text) {
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        ta.style.position = "fixed";
-        ta.style.opacity = "0";
-        document.body.appendChild(ta);
-        ta.select();
-        try {
-          document.execCommand("copy");
-          showToast("URLをコピーしました");
-        } catch {
-          showToast("コピーに失敗しました");
-        }
-        document.body.removeChild(ta);
-      }
+      function fallbackCopy(text) { const ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); showToast("URLをコピーしました"); } catch { showToast("コピー失敗"); } document.body.removeChild(ta); }
 
       window.addEventListener("resize", resizeCanvas);
-      window.onload = () => {
-        resetSnake();
-        renderRanks();
-        resizeCanvas();
-      };
+      window.onload = () => switchGame("snake");
     })();
   </script>
 </body>
