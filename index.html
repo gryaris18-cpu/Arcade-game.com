@@ -88,18 +88,22 @@
     .play-grid { display: grid; grid-template-columns: 1fr 240px; gap: 14px; align-items: start; margin-top: 14px; }
     .game-card.is-fullscreen {
       position: fixed;
-      inset: 0;
-      z-index: 9999;
-      width: 100vw;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 99999;
+      width: 100%;
+      height: 100%;
       height: 100dvh;
       max-width: none;
       border-radius: 0;
       border: none;
-      padding: 6px 10px;
+      padding: max(8px, env(safe-area-inset-top)) 10px max(8px, env(safe-area-inset-bottom));
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
       gap: 6px;
       background: radial-gradient(circle at top center, #101a30 0%, #070b14 65%);
       overflow: hidden;
@@ -108,30 +112,20 @@
     .game-card.is-fullscreen .hud {
       width: 100%;
       max-width: 960px;
-      flex-shrink: 0;
+      flex: 0 0 auto;
       margin-bottom: 0;
     }
-    .game-card.is-fullscreen .stat {
-      padding: 4px 6px;
-    }
-    .game-card.is-fullscreen .stat-value {
-      font-size: 0.98rem;
-    }
+    .game-card.is-fullscreen .stat { padding: 4px 6px; }
+    .game-card.is-fullscreen .stat-value { font-size: 0.98rem; }
     .game-card.is-fullscreen .board-wrap {
-      flex: 1 1 auto;
-      min-height: 0;
-      min-width: 0;
-      aspect-ratio: 6 / 5;
-      width: auto;
-      height: 100%;
-      max-width: 100%;
-      max-height: 100%;
-      margin: 0 auto;
+      flex: 0 0 auto;
+      aspect-ratio: auto;
+      margin: auto;
       box-shadow: 0 16px 44px rgba(0, 0, 0, 0.65);
     }
     .game-card.is-fullscreen .dpad-wrap {
       margin-top: 0;
-      flex-shrink: 0;
+      flex: 0 0 auto;
     }
     .game-card.is-fullscreen .dpad {
       grid-template-columns: repeat(3, 66px);
@@ -522,7 +516,28 @@
         c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r);
         c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
       }
+      function fitFullscreenBoard() {
+        if (typeof isFullscreen === "undefined" || !isFullscreen) {
+          boardWrap.style.width = "";
+          boardWrap.style.height = "";
+          return;
+        }
+        const cs = getComputedStyle(gameCard);
+        const padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+        const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+        const tb = gameCard.querySelector(".game-toolbar");
+        const hd = gameCard.querySelector(".hud");
+        const dpOn = !dpadWrap.classList.contains("hidden");
+        const usedH = padY + (tb ? tb.offsetHeight : 0) + (hd ? hd.offsetHeight : 0) + (dpOn ? dpadWrap.offsetHeight : 0) + (dpOn ? 20 : 14);
+        const availW = Math.max(200, gameCard.clientWidth - padX);
+        const availH = Math.max(160, gameCard.clientHeight - usedH);
+        const w = Math.min(availW, availH * 1.2);
+        const h = w / 1.2;
+        boardWrap.style.width = Math.floor(w) + "px";
+        boardWrap.style.height = Math.floor(h) + "px";
+      }
       function resizeCanvas() {
+        fitFullscreenBoard();
         const rect = boardWrap.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
         canvas.width = Math.max(240, Math.floor(rect.width * dpr));
         canvas.height = Math.max(200, Math.floor(rect.height * dpr));
@@ -1521,7 +1536,7 @@
         if (meta.action) { actionBtn.textContent = meta.action; actionBtn.classList.remove("hidden"); } else actionBtn.classList.add("hidden");
         dpadWrap.classList.toggle("hidden", !meta.dpad && !meta.action);
         resetCurrent(); renderRanks(); showOverlay(meta.title, meta.sub, "#38bdf8", "スタート");
-        if (meta.type === "canvas") resizeCanvas();
+        if (meta.type === "canvas") resizeCanvas(); else fitFullscreenBoard();
       }
 
       // Pointer & Swipe
@@ -1608,7 +1623,8 @@
         gameCard.classList.toggle("is-fullscreen", on);
         document.body.classList.toggle("fs-lock", on);
         fsBtn.textContent = on ? "✕ 閉じる" : "⛶ 全画面";
-        setTimeout(resizeCanvas, 40);
+        resizeCanvas();
+        setTimeout(resizeCanvas, 60);
       }
       function toggleFullscreen() {
         const next = !isFullscreen;
